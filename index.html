@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora revisional de plano de saúde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: simples e direto, para usar com o cliente na frente
+   IDEA: a ficha de atendimento — poucas perguntas, uma resposta; um exemplo ao lado convida a calcular
+   PICTURE: o resultado grande ("paga R$ X a mais por mês") ao lado das perguntas
+   COLOUR and TYPE: cores da marca Reigota e Camilo (índigo #231b4a, laranja #ef7d00); Libre Caslon + Inter
+   LAYOUT: perguntas numeradas numa coluna, resultado fixo ao lado; empilha no celular */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0d1a);--ink:light-dark(#16141f,#e9e7f2);--mute:light-dark(#5d5a6b,#a29fb5);--rule:light-dark(#e0dee8,#2a2640);--soft:light-dark(#f5f4f9,#19162b);--pri:light-dark(#231b4a,#b7acf7);--acc:light-dark(#c45f00,#ff9a3c);--org:#ef7d00;--ok:light-dark(#1d6b3a,#6fcf8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px);max-width:1180px;margin:0 auto}
+.head{border-bottom:1px solid var(--rule)}.head p{color:var(--mute);margin:6px 0 0}
+.brand{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;margin-bottom:clamp(16px,2.5vw,28px)}
+.logo{display:block;height:auto;width:clamp(170px,22vw,230px);background:#fff;border-radius:8px;padding:6px 10px}
+.head .cred{margin:0;font-size:14px}.cred b{color:var(--ink);font-weight:600}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.q{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.n{width:32px;height:32px;border-radius:50%;background:var(--pri);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+.n.opt{background:transparent;border:2px solid var(--org);color:var(--org);font-size:20px;line-height:1}
+.q h3{margin:2px 0 2px;font-size:17px;font-weight:600}
+.q p{margin:0 0 8px;color:var(--mute);font-size:14px}
+input{font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;width:100%;min-height:48px}
+input:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}.money input{padding-left:40px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg button{min-height:52px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:6px 10px}
+.seg button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--bg)}
+.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fx label{font-size:13px;color:var(--mute)}.fx input{margin-top:4px}
+.hxbox{margin-top:14px}
+.hxbox .seg button{min-height:46px;font-size:15px}
+.q .hxhelp{margin:12px 0 4px}
+.hxr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.hxr b{font-weight:600;font-variant-numeric:tabular-nums}
+.hxr small{display:block;color:var(--mute);font-size:13px}
+.hxr input{min-height:44px;font-size:17px}
+.hxr .fixed{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.hxbox .chk{margin-top:12px;font-size:14px}
+.q .hxst{margin:12px 0 0;font-size:14px;color:var(--mute)}.q .hxst.ok{color:var(--ok);font-weight:600}
+#rnRes{margin-top:8px}
+.rnr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--rule)}
+.rnr b{display:block;font-weight:600;font-size:15px}.rnr small{display:block;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;margin-top:1px}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.tag.bad{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.res{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--soft);border-radius:12px;padding:clamp(20px,3vw,32px)}
+.res.is-demo{outline:2px dashed color-mix(in srgb,var(--org) 60%,transparent);outline-offset:-2px}
+@media(max-width:860px){.res{position:static;max-height:none}}
+.demo{margin:0 0 14px}
+.pill{display:inline-block;background:var(--org);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px}
+.demo p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.cta{margin:16px 0 0;font-weight:600;color:var(--pri)}
+.lab{font-size:14px;color:var(--mute)}
+.big{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(40px,7vw,68px);line-height:1;color:var(--acc);margin:6px 0 4px;white-space:nowrap}
+.big.ok{color:var(--ok)}
+.sub{font-size:16px;margin:0 0 18px}
+.rows{border-top:1px solid var(--rule)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row span{color:var(--mute)}.row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.hi b{color:var(--acc);font-size:20px}
+.tw{overflow-x:auto;margin-top:6px}
+table.yt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.yt th,.yt td{padding:6px 5px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.yt th:first-child,.yt td:first-child{text-align:left}
+.yt th{color:var(--mute);font-weight:500}
+.yt tfoot td{font-weight:700;border-bottom:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button.p{min-height:48px;padding:0 18px;border-radius:8px;border:1px solid var(--pri);background:var(--pri);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}
+button.g{background:transparent;color:var(--pri)}
+button.sm{min-height:44px;font-size:15px;padding:0 14px}
+.hint{font-size:13px;color:var(--mute);margin-top:14px}
+.save{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-radius:10px;background:var(--bg)}
+.save .hint{margin:0 0 4px}
+.save label{display:block;font-size:13px;color:var(--mute);margin-top:10px}.save input{margin-top:4px}
+.save .btns{margin-top:12px}
+.save .st{font-size:14px;margin:10px 0 0}.save .st.bad{color:var(--acc)}.save .st.ok{color:var(--ok);font-weight:600}
+button:disabled{opacity:.6;cursor:progress}
+.warn{font-size:14px;margin-top:12px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--org) 14%,transparent)}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--pri);font-weight:600;min-height:32px}
+details label{display:block;margin-top:10px;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink)!important}.chk input{width:20px;min-height:20px;flex:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band head">
+  <div class="brand">
+    <img class="logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEBLAEsAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAC6AeADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDuTreo5P8Ap9z/AN/m/wAaP7b1H/n/ALr/AL/N/jVE9TRX8We1qfzP7z+sfZw/lRe/tvUf+f8Auv8Av83+NH9t6j/z/wB1/wB/m/xqjRS9rU/mf3h7OHZF7+29R/5/7r/v83+NH9t6j/z/AN1/3+b/ABqjRR7Wp/M/vD2cOyL39t6j/wA/91/3+b/Gj+29R/5/7r/v83+NUaKPa1P5n94ezh2Re/tvUf8An/uv+/zf40f23qP/AD/3X/f5v8ao0Ue1qfzP7w9nDsi9/beo/wDP/df9/m/xo/tvUf8An/uv+/zf41Roo9rU/mf3h7OHZF7+29R/5/7r/v8AN/jR/beo/wDQQuv+/wA3+NUa9h/Z5+E3/Cb69/a+oxbtF09wSrjInlHIT3A4J/Ad69PLsJiszxUMLh23KT77Lq35I4MdicPl+HliayVo/j2S82esfs5/Di90bSR4i1mWaS+vU/0aGWQt5MJ/iIP8TfoMepr2wdMUiqEAAGAOgrzz40/FGH4a+GXeJ0bWLsGOzhPOD3cj0GfzwK/qGjSwnDuW2k7Qpq7b3b7+rey9EfzxWqYnPcfeKvObsl0S/wAkt/vPN/2lvi81oG8J6NcbZThr+eJsFO4iBHfufy9a+dP7b1D/AJ/7r/v83+NV7u7mvriW4uJGmnlcu8jnJZickmoa/mfOc5xGb4uWJm2k9l2XRf5+Z/QGV5VRyzCxw8Fd9X3fV/10L39t6j/z/wB1/wB/m/xo/tvUf+f+6/7/ADf41Rorw/a1P5n9563s4dkXv7b1H/n/ALr/AL/N/jR/beo/8/8Adf8Af5v8ao1e0TRbvxDq1rpthE093cuI40XqSe/07k+lXCVWpJQi22/UmUaUIuUkkkdx8IfCGsfEvxTHZ/b7uPTrfEt5MJm+VM8KOerdB+J7V9s2dpFYWkNtAgjhiQIijsAMCuY+Gfw9s/hz4Wg0y3xJcH57m4AwZZCOT9B0A9BXW1/T/C+R/wBjYT97rVnrJ9u0fl+LP574hzf+1cT+60px0j5+fz/IKKKK+yPlAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAPzaPU0UHqaK/ic/rUKKKKACiiigAooooAKKKKACiiprO1lvrmK3gjaaeVgiRoMlmPAA9800nJ2Qm0ldm/8PvA978QfE1rpFkpG87ppgMiGMH5mP8AT1OB3r7r8M+HLLwlolppWnx+VaWqBFB6t6sfUk8k1x/wV+FsPw38Mqsyq2sXgEl3JnO09owfQfqSa9EbhTzj3r+l+EeH1k+F9tXX76a18l0j/n5+h+A8TZ280xHsqL/dQ2833/y8vUzfEniGy8K6LdarqEvk2dsm926k+gA7kngCvhP4heOr34heJ7rVrxmAc7YIM8RRj7qj+vqSa7z9ob4snxrrn9j6dKTounyEFlPFxKOC3uB0H1J7147X5nxnxD/aVf6nh3+6g9f70u/otl832P0DhTI/7Po/Wq6/eTX3Lt6vr9wUUUV+Zn34UUUAZoAAM19bfs4fCT/hFtLHiLVISurXseIYnHMER56dmb9BgeteYfs7fCX/AITLWRrepw7tFsX+RW6TzDBA91HU/l619egbcAYAHYV+18DcO6rNcSv8C/8Abv8AL7+x+TcYZ5a+W4d/43/7b/n93cWiig8Cv20/IworyPxh+1p8IvAHiW+8P+IfHOn6VrNi4S5s5lk3xkqGAOFI6MD171j/APDcnwJ/6KTpX/fE3/xFaqlUeqi/uA90orwv/huT4E/9FJ0r/vib/wCIrb8I/tYfCDx1q0emaJ8QdFu9QlIWK3efyXlY9FQSBdx9hk0OlUWri/uA9ZopokBAPr0okkWJC7HCjqfSsgHUV5B4m/a9+DXg/VZdN1X4iaLDewsUkihmM/lsOCrGMMAR3B5FZX/DcnwJ/wCik6V/3xL/APEVqqVR7Rf3Ae6UV4X/AMNyfAn/AKKTpX/fE3/xFH/DcnwJ/wCik6V/3xL/APEUeyqfyv7gPdKK5nQPiT4b8UeCE8YaVqsN74aeCS5XUYwfLMUZYO3IzgbW7dq4jwh+1t8IvH3iSx0Dw/440/VNYvnMdtaQrIHkYAkgZUDoCalQk72WwHrtFJnjP401plQEtwAMknoKgB9FeXeM/wBqH4TfD6+ey1/4gaHZX0bbJLVbtZpoz6Oke5l/ECuc/wCG5PgT/wBFJ0r/AL4m/wDiK0VKb1UX9wHulFeF/wDDcnwJ/wCik6V/3xN/8RXo/wAN/ix4S+L+iT6x4O1u317TILlrSS5tgwVZQquU+YA52up/Gh05xV2mgOtopGbbjvmud8YfEbwt8PrAXvifxDpnh61Jwsup3ccAY+i7iMn2HNQk3ogOjorxjTv2zPgjql8bSD4l6CsucZuLjyY/++3AX9a9b07WLLWLKG80+7hvrSZQ8c9tIskbg9CrA4I+lOUJR+JWAuUVk+JvFeleDfD9/rmtXiadpVjE09zcyg7YkHVjjnFeQ/8ADcnwJ/6KTpX/AHxN/wDEU4wlL4VcD3SivC/+G5PgT/0UnSv++Jv/AIij/huT4E/9FJ0r/vib/wCIqvZVP5X9wHulFeF/8NyfAn/opOlf98Tf/EVu+CP2q/hR8SfEtr4e8M+NbDWNaug5hs4Fk3uFUs2MqBwoJ/Ch0qi1cX9wHq9FITgZqrY6vZ6k90lrcxXD2sxgnWNwxikADFW9DhlOPcVkBbooooAKKKKACiiigD82j1NFB6miv4nP61CiiigAorq9J+FXi7XdOgv7DQbu6s5hujmjUYYZxxz7Vb/4Up45/wChZvv++B/jXpRyzHTipRoTaf8Adf8AkcEswwcW4yrRTX95f5nE0V23/ClPHP8A0LN9/wB8D/Gj/hSnjn/oWb7/AL4H+NV/ZWYf9A8//AZf5C/tHBf8/wCH/gS/zOJortv+FKeOf+hZvv8Avgf40f8AClPHP/Qs33/fA/xo/srMP+gef/gMv8g/tHBf8/4f+BL/ADOJHJr6V/Zl+Enlqni/VoPmbP8AZ8TjoOhlI/QfifSuN+GX7Pmvaz4otx4i0ybTdJgxLMZsAy4PCLz37+gzX17bwR2sEcMSLFFGoREQYCgDAAFfqHBnDM3W/tDHQaUH7qatd92n0XTz9D884r4ghGl9Swc03L4mney7XXfr5epKOleF/tJ/Fo+HNKbw1pco/tK9j/0mRDzBCe3szfy+or0P4p/EO0+G/hebUZisl2/7u0tz1kkxx+A6k/4ivhjWdYutf1S61G+mM93cyGWWQ9yT/nj0xX0fGvEP1Ch9Qw0v3k1q/wCWP+b/AC17HhcJZH9dq/Xa6/dwenm/8l+fzKROaKKK/ng/cAooooAK6j4ceBL34h+KLbSrT5EY755yOIowfmY+/oO5rnbOzmv7qG2t4mmnmYJHGgyzMTgAD619wfBn4YwfDXwusDhZNVusSXcwH8XZAfRenucnvX2fC+QyzvGJTVqUNZP8kvN/grnyvEOcxyjC3h/ElpFfr8vzOt8PeH7LwxotppmnxCG0tkCIo7+pPuTyfrWlRRX9RQhGnFQgrJaJH87znKpJzm7t7hSEZBFLQelWQfhx+3mP+MuPiMO32uH/ANJoq6Hw5/wTi+NPirw9pet6fpmkvYalaxXluz6nGrGORA6kg9DhhxXP/t6f8nc/Eb/r7h/9Joq+svh5/wAFUvBHgzwB4a8P3Pg7xBcXGlaZbWMksTwBHaKJULDL5wSua+jlKtGlD2SvohHz9/w7D+On/QK0f/wax15/8Zv2N/il8AvDkHiDxTo0KaQ8wha8sLlbhYXP3fM28qCeATxnAzkjP3Cf+Cu3gLH/ACJHiP8A7+W//wAXXiH7Wn/BRWy+PXwxufBPhrwvc6TZ6g8ZvrzU5EaTYkiyKsapkDLIMsT0GAOc1nTqYpySnHT+vMD3j/gmF+0TrPxJ8Ma34F8SXz6je+Ho457C6nbMr2jEqUY/xbGAAPo4HYVgf8FRf2kNd8IRaR8MvD942nf2rZ/2hqtxD8sjwF2SOIN/CpaNy2OSFA6Eg83/AMEj/htfprPjPx3cQSRaebdNItZGUhZnLrJLj127Ixn/AGq8u/4Kp/8AJz0H/YAtP/Rk1YxpweLaXr8xnmfwh/Ym+K/xu8JJ4l8OaJbro0rtHBcX90kAn2nDFA3JAIIz0yD6V23/AA7E+Oh/5hWj/wDg1jr1b4F/8FNvDvwi+Efhbwdc+B9S1C40eyW1e6gvI0SQjPzAEZFd3/w998Lf9E71j/wPi/8Aia2lUxfM+WOn9eYHzd/w7D+On/QK0f8A8GsdH/DsP46f9ArR/wDwax19I/8AD37wt/0TvWP/AAPi/wDia+p/2aP2hLH9pb4eS+LtP0i40W3S+lsfs1zKsjZRUbdlQOu/p7VjPEYqmuacUl/XmKxyHww+HWtfCb9iebwj4ijih1nTPDuppcJBIJEBbz3GGHB+VxX5gfsJHP7Wvw4/6/pP/SeWv2d+MH/JJfG3/YDvv/Sd6/GH9hH/AJO2+HH/AF/Sf+k8tGGk5U6sn1Gft1ruu2PhnRL7VNTuY7PT7KB7ie4lOFjjRcsxPsBX49/tZft3eKvjrrN5onhq7ufD/gWKUpDb27GO4vgOA87A5weojBwM85IzX1p/wVa+JU/hX4NaF4VtLh4ZvEt+3nhDjzLeBVZ1J9N7w8d8V4V/wTD/AGbNM+IviHVviJ4jsYr/AE3QZ1tdNtphuRrzaHaRl7+WpTGeMuD1Ws8PCFKm681fsB4n8Of2EvjP8UNFh1jTfCjWOnXC74JtWnS1Mw9VRjvweoJABHIrrv8Ah2H8dP8AoFaP/wCDWOv2RVlij+Y7QPXjFRf2nZ/8/cH/AH8X/GpePqt6JCsfjn/w7D+On/QK0f8A8GsdffP7AfwK8Wfs9/CDWfDvjC2gt9TuNem1CNbWdZkMTW9ugO4d90TcfSvpP+07P/n7g/7+L/jUN/rdlp2lXuoyzp9ltInmmkU5Cqq7m6e1YVcVUrR5JDsfJv7c37bJ/Z9sYfC3hU29344v4POaR8PHp0JyBI68hnYg7UPGBkgggH8zPDngn4pftSeM7qXTrTV/GutOd9zezOWSIH+/K5CRj0GR6AUzU7vW/wBpv9oCSQuE1bxbrISPzDuWASPhB7qiYH0Wv3B+Dvwk8PfBPwFpvhXw5ZpbWVmgDy7R5lxJj5pZD3Zjk/oOBXc5RwUEkryYH5I6r/wTc+OulacbtfDlneMBu+z2upQtL+RIGfxrz74VfG74l/sreOJE0+e+0ie2lKX/AIe1RHWCX+8skLYwfRhhh2NfvIRx0zjtXyF/wUW/Zx0n4m/CDVPGlpZrF4r8M25ukuoxgz2q8yxyf3gFyynqCvuailjPaPkqpWYHTJ8R7b9s79krxQ3gtY11nVdNl0+XTriQIba7KgmNmPGOQQ3Qgg+or4C/4dh/HT/oFaP/AODWOtn/AIJf/FG88I/H/wD4RVpidI8TWkkUkJPAniUyRyD3wJF/4H7V+vlROc8HNwhs9QPxQ8a/8E8/jF8P/COseJNY03S49L0m1kvLp4tRR2WJFLMQo6nA6V418J/hRr/xp8b2XhPwxFBPrN4sjxJcTCJCEUs2WPA4Br9vP2sf+TZvih/2Lt7/AOiWr8sf+Cbv/J2/hX/rhef+k712UcROpSlN7oRo/wDDsP46f9ArR/8Awax17R+x5+wx8Vvgv+0D4c8XeJrDTYdGsVuVme3v0lcb4JEXCjk8sK/S2kJAPNedLG1ZxcXbUZ558efi5YfBH4T+IvGGpMm2wtz9mhY8z3DfLFGB3y5Xp0G4ngGvzl/4J1ftPXuj/HLXNB8V6q80Hjq5NyJ7hvlGpFiQfRfMDMvHUiMelWP+Cpnx6bxT49sfhnpko/szQCLrUCp/1t46/Kp9kRvzkOegr4uuNJ17wLdaHqk1vc6VcXMMeqabcMu0vHvISVD6bkOD7V24fDp0Wpby/pAf0SxncgOc5706vIv2XPjbb/H74LeH/FSmNdReP7LqUER4iu4wBIAM5AP3wDztZa9drxZRcW4voAUUUVIBRRRQB+bR6mig9TRX8Tn9ahQKKBQB90/An/kknhv/AK92/wDQ2rvK4P4E/wDJJPDX/Xu3/obV3lf2FlH/ACLsN/gh/wCko/l3M/8Af6/+OX/pTCiiivWPMCiiigAxVXVdTttG064vryVYLW3jMskjdFUDJq0elfK/7SvxaOtXzeFdLmP2G1f/AEyRDxNKOiZ9F7+/0FfPZ5nFLJcHLE1NZbRXd/5dX5HuZPldTNsVGhDRbyfZf1sec/Fn4k3XxJ8Uy3rlksISY7OA/wAEeep/2j1P5dq4ig0V/KWKxVXG154ivK8pO7Z/SOGw9PC0Y0KKtGKsgooorlOgKUDNJXp3wK+FMnxE8RCe8iP9h2TB7lunmN/DGPr1Pt9RXfgMFWzHEwwtBXlJ2/4L8l1OPGYulgaEsRWdoxX9L1fQ9O/Zm+E32SFPFuqwkTygiwhcfdXoZPqeg9snuK+iAMU2KJII0jjUJGgCqqjAAHQCn1/V+UZXRyfCRwtHpu+76v8ArZaH82ZpmNXNMTLE1euy7Lov66hRRRXtHkhQelFB6UAfhx+3of8AjLn4jf8AX3B/6TRV9X/D3/glX4N8Z+APDXiCfxprtvPqumW19JDHDCVRpYlcqMjOBuxXyh+3p/ydz8Rv+vuD/wBJoq/Y/wCBf/JEvh9/2L2n/wDpNHXt16s6VGm4O2n6CR+Uv7W37Aus/s56KPFGj6u/ibwl5qxTyyW/lXFkzHC+YASrITgbxjkgYHGcH9hP4NfDn45fFK68NeO7m/juvs/2nTbW1uFiivChzLE5xuzt+YbSOFf0r9kPHngnTPiF4M1rw1q0XmabqtpJaTqOoVgRke4zke4FfhTq+n+Jf2Wfj5JArhNf8KaqHilKkJOEbKtjrskQjj0aqoVpYinKDfvDP3d8K+EdJ8F6DYaLodhDpek2MSw29pbrtSNR29/cnk9TzX5M/wDBVM4/aeg/7AFp/wCjJq/VP4WfEPTfit8PdA8WaQx+w6taJcIjMC0ZI+ZG/wBpWyp9xX5ff8FYPD93Y/tB6Jq0kZNlqGgwpFL2LxzSh1+oDIf+BVyYK6r2lvqDO4+A/wDwTM8JfFz4PeFPGN94v1mxu9YslupLa3hhKRkk8AkZ7d673/h0N4H/AOh68Qf9+IP8K2P2M/20PhXo3wA8M+G/Efie18M6zoduLKa31AMokAJ2yI2CGBBHuDkY6E+5D9tj4HYH/FytD/7+t/8AE1VSriVNpXt6BY+df+HQ3gf/AKHrxB/34g/wr6g/Zu/Z6039mz4fSeE9J1a61a1e+kvvPvEVXDOqKV+XAx8n61k/8Nr/AAO/6KXof/f1v/iaP+G1/gd/0UvQ/wDv63/xNc85YiouWSbXoFj0D4wf8kl8bf8AYDvv/RD1+MP7CP8Aydt8OP8Ar+k/9J5a/YTxh4x0bx98BPFOveH9Rh1XR73Qb97e7tzlJAIZFJB9iCPwr8e/2Ef+Ttvhx/1/Sf8ApPLXXhFalUT/AK0A+r/+CwGh3Mll8MdYUO1nDJqFpIc/KjuIHT8SI3/75Fdr/wAEmvF+nX3wW8SeHklQappmsNcTQ5wximjTy39+Y5B/wH3Fe+ftdfAZf2h/gvqvhqF1i1iEi+0yV/ui5jB2qx7KwJUntuz2r8hPgr8YvF/7J3xcl1K2s3t7+zdrDVdHvVKCZAw3xOOqsCuQ3YgH6ukvb4Z01ugP2++JaT3fw78Vw20bzXD6VdJHHECzsxiYAADnJPTFfhV/wp34uf8AQkeNP/BRd/8AxFfq18Of+CivwX8dabHLqHiFvCd/tBey1iF12n2kUFG/76BPpXbf8Nr/AAO/6KXof/f1v/iaxoTq4e65Lgfil4n8NeNvBP2f/hItK17QPtG7yf7Utp7bzduN23eBnGRnHTIr9H/+Ccum3ni79jP4maYksk15fapqdnCzuS259OtlUAn3avIf+CnXxr8DfGBvh9/whniWx8Q/YBe/afsbFvK3+TtzkDrtb8q9+/4JKf8AJuniT/sarj/0js668RNzw6m1Z3DY/PP9lLxDaeDv2lfh7qOossNrBrMMcjy4ATcdmTnpgsOe1fvLEdyA9M1+Mv7fv7Nl98FPi5e+IbK3z4T8S3Ml5azRAhbedjulgb0wxLL2KnjoQPfP2Uf+CmOk6T4XsPCvxXa5t5rFEt7bxFbxGZZYgAFE6AFtwA++obd3AIJOeKpvERjVp6gfpDXlv7Ufiiy8H/s8/EPUr91WH+xLu3UNjDySxNFGv4s6j8a43WP29PgZo2lG+b4gWV4NuVt7KCWWZj6bAmR/wLFfnb+2j+3DfftJSweHNBtp9H8D2komEM5Hn38wBAkkA+6oycJk8/MTnAXjoYapOaurINjnP+Cfelzan+1t4F8kE/Z5Li4fHZVt5M/zr9ua+Bf+CYn7NF34G0S6+J3iGzktdU1u3+zaTDKMNHZlgzSlexkKrjPO1c9H5++qrG1FOrp0A8n/AGsf+TZvih/2Lt7/AOiWr8sf+Cbv/J2/hX/rhef+k71+p37WP/Js3xQ/7F29/wDRLV+WP/BN3/k7fwr/ANcLz/0net8N/u9T+ugj9pq80/aK+MVj8CPhH4h8X3rKZbS3KWcBPM9y/wAsSAf7xBPooJ7V6S7bRX5Pf8FQ/j7J42+Jdr8PNMut+jeG8SXoQ8S3zDkH/rmhCgerP+HFh6Xtqij0GfPfwJ+GGt/tP/HnT9HmlluptUvHv9YvnYlkg3b55CfU5IHqzKO9fov/AMFEP2a7bxv8B7LWPDlhFDqPgeAtBbwoBnTwoEkS47Iqq4H+yQOTVH/gmB8AB4C+GU/xA1S3ZNb8UjFqJFwYrFT8mO48xgXz3ATHv9q3tnDeW0tvPEs0EyGOSOQblZSMEEehBxXXiMQ1WXJtH+mB+Rv/AATO+PqfDH4uTeDtVuWi0LxXshi3H5Ir1T+6J9N4JTPqUz04/XlX3H2r8Lf2sfgxc/s3fHzVNJ04z2ummVNU0W5OQwgY7kAbuY2DJn1TNfrd+yV8cYfj/wDBTQvEryxtrEcf2LVY0P8Aq7uMAPx23Aq4Ho4oxkFK1aOzA9mooorywCiiigD82j1NFB6miv4nP61CgUUCgD7p+BP/ACSTw1/17t/6G1d5XB/An/kknhr/AK92/wDQ2rvK/sLKP+Rdhv8ABD/0lH8u5n/v9f8Axy/9KYUUUV6x5gUUVz3jzxpY+AfDV1q9+42RDEcWcNK5+6g9z+gye1Y1q1PD05VqrtGKu35GtKlOvUjSpq8m7JHC/tAfFdfAegHTbCUf23foVTB5gj6GQj16ge/0r43dzISSSWJySeST9a1fFfie+8Y6/eavqMgkurl9xxwFHZQOwA4FZFfyvxFnlTO8Y6u1OOkV2Xf1e7+7of0bkWUQyjCqnvN6yfn29F0+/qFFFFfKn0YUUU6NDI6qqlnJACgZJPtQtQehseD/AAnf+NPENppGnpuuLlsbj91FHLM3sBX3b4J8H2Hgbw5aaRp8e2GFfmcj5pXP3nPuT/hXEfAP4UL8P/D322+jU65fqGlOOYU6iP8Aqff6V6qBiv6S4O4e/srD/Wq6/ezX/gK7er3f3dD8F4pzz+0q/wBXoP8AdQ/F9/Tovv6hRRRX6MfCBRRRQAUHpRRQB+Yn7VH7A3xY+LXx/wDGHi7w/aaVJo+p3Eclu09+I3KrDGhyuOOVNfop8LtBu/Cvw08JaJfhFvtN0i0s7gRtuUSRwojYPcZU8102KUDFdFSvKpFQlsgEcblIr4m/b5/Yr174/a1oHijwRBY/8JBBE1lqC3M3kiaEHdE2cHJUlhzzggdFFfbVBGazp1JUpc8dwPk39gj4M/FL4CeF9c8J+OobJtEacXmmPa3gm8mRuJUxjhThWHvu9TXqH7S37M3h39pjwT/Yusn7BqNsWl07V4ow8tpKRgnGRuQ4G5CQDgcggEew7eaWqlVk5+0WjA/IDX/+CWHxk0zUJIrCbQNWtQTsuI71otw9SrJkfrWb/wAOwPjj/wA+Oif+DNf/AImv2RxSbfc/nXWsfWXYVj8b/wDh2B8cf+fHRP8AwZr/APE0f8OwPjj/AM+Oif8AgzX/AOJr9kNvufzo2+5o+v1fILHg3wU+EHiLwN+yDafDvVI7dfEkei39iyRS7ovMlaYp8+On7xcnHrXx3+y3+wH8WfhT8ffB/i3X7TSo9H0u5eW4aC/EjhTE6jC455YV+nuKMVhHETjzW+0MCMoR6ivnb9pX9iLwP+0gjajdq3h/xYseyPW7FAWfH3RMnAkA+obHAavoqisITlB80XZgfkX4n/4JT/FvSbt00nUfD+uWoPyyLdPA5HurJx+ZrC/4dgfHH/nx0T/wZr/8TX7IFc9z+dG33P513LH1l2FY/G//AIdgfHH/AJ8dE/8ABmv/AMTX3z+wJ8B/Ff7PPwf1nw54vitYdSutdm1CNbScTJ5TW9vGMnA53RNx9K+l9vufzoAxWVXFVK0eWVhmB488B6H8S/Ct94d8SabDqukXqbJraccH0IPVWHUMOQRxX54/F/8A4JLaiNUlvPht4ntXsJCSNL13cjw+yzKDvH+8oI9T1r9LqKypV6lH4GB+Pdl/wS0+NVxe+TN/wj1rEDgzvqBZfqAEJ/SvqP8AZ4/4JheGfhzfWmu+PdQi8ZazA6yxaekRXT4mH95W5m55+YKvqpr7gxzS1tPGVZq17AMhjEMSoAAFGAB0FPooriA4L49eENR+IPwW8beGdIWN9U1bSLmytlmfYhkeMquT2GT1r4Z/Y3/YX+KXwV+P2heLfE1rpkWj2cVwsrW16JHy8TKuFx6kV+keOaTGK6IV5U4OC2YGH45n1q28IaxJ4ctIr7XxayfYIJ5BHG8+07NzHou7GfbNflp4W/4Jm/FzxF8RtPvfGr6amk3d+LjVrxL/AM6ZkL7pSBjJZuR16mv1oIzSbfeilXnRTUeoFXTdNg0ixtrK0hS3tLaNYYYYwAsaKAFUAdAAAKt0UVzgfMH7d37LF7+0n4A08+HxbJ4t0a48yzNy2xJYnwJYy38PRWBx1THfI8v/AGD/ANmv4xfs2eONXh8R2WnP4S1q3C3AtdQEjwzx5MUgXHPBZTj+8D2xX3fikx7muhV5qm6XQBEGAfrTqAMUVzgFFFFAH5tHqaKD1NFfxOf1qFAooFAH3T8Cf+SSeGv+vdv/AENq7yuD+BP/ACSTw1/17t/6G1d5X9hZR/yLsN/gh/6Sj+Xcz/3+v/jl/wClMKKKK9Y8wiubiO2t5JpZFiijUuzscBQOSSa+Kvjh8VJPiP4kaO2kYaJZMUtUIxvPQyEe/bPQfjXtX7U3iDWdI8JWlnYRvHpt7IY7y5Q8gY+WM+gbnnvjHevksjBr8M49zuo6n9l0rqKs5Pv1S9F+fofsPBmUU1T/ALRqWcndR8ujfq/y9RCcmiiivxo/VAooooAK+g/2Z/hKdSvI/Fmqwn7LbtixikX/AFkg/wCWnPYdvfntXjHgnTdN1fxXpdnq939h06adUmn6bV+vbPAz2r7/ANNsLfS7C3s7OJYbSCNY4o06KoGABX6lwNklPH4h46vZxptWXeXRtdl+L9GfnfGGb1MFQWEo3Uqi1fl1S83+C9UWsYooor+hj8OCiiigAooooAKKKRvun6UAQ3d9b2FtLcXM8VvbxKXkllcKiKOpJPAFePav+2Z8EtEvpLO6+JWheehw3kTmZQf95AR+tfDH/BTz9ovWNT8ft8LNJu5bLQtNhil1RYX2/bZ3AkVXx1RFKkL0LEkjgY8c+Gf/AAT7+L/xW8Haf4n0vTtOstM1BBLa/wBpXnkySxn7sgUKSFI5GeoIPSvTp4WHIp1ZWuB+n/8Aw3D8Cf8AopWkflL/APEUf8Nw/An/AKKVpH5S/wDxFfnV/wAOtPjd/wA8/D3/AIMz/wDEUf8ADrT43f8APPw9/wCDM/8AxFX9Xwv/AD8/ID9FG/bi+BQUn/hZWknj0l/+Ir2XQtZs/EWkWWqabcpeadewpcW9xH92SNgCrD2IINfkMf8Aglr8bgM+X4e/8GZ/+Ir9WfhD4bvPBvwt8I6BqIQX+l6Ta2dx5Tbk8yOJVbB7jIPNctelSppezlcDr6KKK4wCkyB3pa8S/at/aY0f9mb4fNrN3FHqOt3jGDS9LMm03EmMlm7hE6sR6gdWFVGLm1GO4HrWv+JdJ8L6e1/rGqWelWS/euL2dYYx/wACYgV5Pf8A7aPwP0y5e3m+JmhtIvUwzGZfwZFIP51+PnjHx98UP2rvHsf219S8W6zKSLXTLGJmjt0J+7HEvCLyMn8SSa9a0j/gmL8ctVsIrmXTNH013GTbXepp5i/XYGX8ia9T6nTgv3s7MD9If+G4fgT/ANFK0j8pf/iKRv24PgUenxK0j/yJ/wDEV+df/DrT43f88/D3/gzP/wARSN/wS2+NyjJj8Pf+DM//ABFH1fC/8/PyA/YW2lWeCOVW3I6hlPqD0qSq2mxNBp1rE2N6RKrY9QMGrDHaCa8kCtqmqWmi6dc39/cxWdlbRtNNcTOESNFGWZieAAATmpYLmK6hjmikWSKRQ6OhyGBGQQa+Hv8AgqL+0A3gr4c2Xw80i7EereJMvfhG+eOxQ8qfTzHG33VXHeum/wCCbXx7X4p/BiLwvqE5fxB4T2WbBzzLZniBx/ugFD/uD1rp9hJUvagfYFUtZ1mx8PaXc6lqd3DYWFrGZZ7m4cJHEg6szHgAepq7Xk/7Vy/8Y3fEk8HGhXX/AKLNYRXNJID1K1u4L62iuLaaO4glUPHLEwZXUjIII4IPrU1fjJ+yd+3n4n/Z/uLXQtcM/iXwKDt+wu+Z7IesDE8L38s/L1xtJzX62/DX4q+F/i74WtfEPhPVIdX0y4UHzIT80bY5SReqOO4P+FdFfDzoPXbuB11BIAyeKjMwB6Gvm79qz9t3wj+znp8umwNH4h8ayLmHR4JPlg44e4YfcX/Z+8fQDmsIQlUfLFXYH0JqPiHTNKvdPsrzULa2vNQkMVpbyyhZLhgpZgik5bCgk46CuL+JX7QXw9+D+oWll4y8VWWgXV5EZreK535kQHG4bVPGeK/ML9lH4x+LPjl+3L4L8QeLtUfUb5zdJEgG2G3j+zTERxoOFUfmepJNdp/wV4GPil4EH/UFk/8AR7V3LCJVY0pPdXA/STwB8S/DXxR8OnX/AArrMGt6N5jw/a7fds3rjcOQDxkdq4DT/wBsf4M6prVvpNr8QdMm1G4uFtYrdfM3NKW2hR8uMk8da8m/4Jif8mmn/sLXv8kr8vvhj/yX3wr/ANjLbf8ApUtOnhYzlOLfwgf0B0UUV5oBQTiivnn9sX9rHTv2ZvA8ckMKaj4s1QPHpli5+QEDmaTvsXI4H3iQOOSLhBzkox3A9u8S+MdC8Gaeb/X9ZsNFsh1uL+5SFPzYivLT+2Z8Ev7T+w/8LM0AzZxuF1+6/wC/mNn45r8dtQ1P4pftW+Py7jVvG3iKcYSCBCyQJnoqjCRRj8B3Pc16yP8AgmZ8dDo327+xdKFwU3f2d/asXn/TOfLz/wADxXp/VKUFarOzA/YHwz4y0Hxpp4vtA1qw1uzP/LfT7lJ0/NSa2Qc9Oa/A2w1D4qfsn+Pw8f8Aa/gjxDF96KVSqXCA9GU5SaPIH95cgEdAa/Wn9jj9rTTv2mPA8rXEMeneLdKCR6nYI3yPkcTRA87GweD908ZPBPPXwrpLni7oD5jPU0UHqaK/hk/rUKBRQKAPun4E/wDJJPDX/Xu3/obV3lcH8Cf+SSeGv+vdv/Q2rvK/sLKP+Rdhv8EP/SUfy7mf+/1/8cv/AEphRRRXrHmGZ4j8PWPinRLvS9QiE1pcoUdT29CPcHkGvhT4ieBbz4eeKLnSbvLqh3wT4wJoz0YfyPuDX39Xn3xo+GEPxK8LtFGAmrWgMlnL/td0Ps2APrg18Dxbw+s4wvtqK/fQ2811j/l5+rPtOGc7eV4j2VV/up7+T7/5+XofDdFTXlnPp91NbXMTwXELlJIpBhlYHBBFQ1/MzTi7Pc/oBNNXQUUUUhgCR0r6z/Zu+LQ8TaWvhvVJwdUsk/0d3ODPEO3uy8fh9DXyZV7RNavPD2qWuo6fO1veW7iSORexH9P55r6TIM5q5JjI4iOsXpJd1/mt1/lc8HOsqp5vhXQlpJaxfZ/5PqfovRXH/C/4hWfxH8LwanARHcqBHdW+eYpB1H0PUH0NdgDmv6rw2IpYujGvRleMldM/m+vQqYarKjVVpRdmgooorpMAooooAKD0NFB6UAfiF/wUA4/a58f/APXa3/8ASaKvpL4f/wDBVXQfBfgPw34fl8Aahcy6TpttYNOl8iiQxRKhYDbwDtzivmz/AIKA/wDJ3Pj/AP672/8A6TRV9R/Dz/glV4Q8Z+APDXiC48ba3bz6rpltfPDHbwlUaWJXKjI6AtivoJ+x9lD23b9BGh/w988Pf9E61H/wPj/+Jo/4e+eHv+idaj/4Hx//ABNaP/DoXwX/AND5r3/gPD/hR/w6F8F/9D5r3/gPD/hXL/sX9XHqfXnwP+Kdv8bfhboPjS2sH0uDVo2lW0lcO0YDsnJAGfu13ioF6DFcP8FfhVafBT4Z6H4LsLyfUbTSo2iS6uFVZHBdnyQOOrV3VeXLl5ny7AFFFFSAjHFfix/wUR+Kc/xJ/ab8QWayFtN8ObdGtY+cBkGZjj1MpcfRVr9pnOB0zX4NftX6Ld+Fv2n/AIj295G4lGvXF0ok6tHK/nRt+KOp/GvTy9J1G/ID9V/2Hf2cdL+BHwi0yeW1ifxbrdvHeape7RvG4bkgU9lRWA68tuPfA+j9g9K5j4ZeJtP8Y/D/AMN63plxHc2V/p8M8MkRyCCgyPwPH4V1FcFSUpzbluAm0egoKAjGKWiswEAAGBWf4i1yy8MaDqOr6lOtrp9hbvc3EzdEjRSzH8ga0a+Cf+Cpnx7bwr4I0/4baRehNR17/SNTWJvnSzRvlRvQSOPxEbDoedaVN1ZqCA+B/jF4/wBc/ae+PWp6zaWk1zf67fLa6XpynLrHkJBEO2cYz2ySa1/2VvjLqH7Nfx90vVb7zrGwE7aZrlrKpBEDNtkDL13RsA+OuUx3Ir6K/wCCWf7PzeJvF+o/E/VrLdp+i5s9JeUfK92y/vJFHfy0OM9Myccrxy//AAU2+Af/AArn4sReONNi26N4sLSToi4EF6oHmD6OCHHvvr3/AGlNz+r20sI/WzT7+HUrSC6tpkuLeeMSxSxnKupGQwI6ggjmvMf2rv8Ak2v4lf8AYCuv/RZrwv8A4JnfH9fiX8IW8H6nNnXvCirboWbLTWbf6pv+A8ofYL617p+1awb9mv4lY/6AV1/6LNeHyOnWUH0ZR+IHwo+F+tfGPxtaeFfDqwyazdxTSW8c8mxZDHE0hXceASEIGcDJGSOtdd8M/i18SP2S/iLcnT2utD1O3kEWpaJqKMIbgA/cljyM+zDB54PNdp/wTtz/AMNdeCMdcXf/AKSy1+oX7S37JPg/9pXQnTVbddN8SQRlbHXrdMzQdwrDI8xM/wAJ6ZOCDXs18RGnUVOavFolHxj8Z/8AgqlqHiTwBa6Z4A0W48NeILyIfb9Su3ST7Ie62/8AeJ4+dgMD+HOCPkbwT8G/HPxpsvFnim1tbm807R7K71bVtcvmYx5iiaZlMh+/I2OFGTzk4GTX1p8Fv+CWHiK4+IN7/wALIvILXwrplztjXTpg0uqqOQVI5iTkA5w3UADhq+4fjD4L0bwB+yr8R9D8P6bb6RpFp4R1VIbS1QIiD7JL6dSepJySSSTWHtqVC0KKu2M/K3/gnn/yd34F/wB66/8ASWWvaf8Agrz/AMlT8C/9gaT/ANHtXi3/AATy/wCTu/Av+9df+kste0/8Fef+Sp+Bf+wNJ/6Pat5f73H0/wAw6H0X/wAExP8Ak00/9ha9/klfl98Mf+S++Ff+xltv/Spa/UH/AIJif8mmn/sLXv8AJK/L74ZcfH3wt7eJbb/0qWoo/wASt/XcXY/oDooorwRgehr8Nv22PiJefFX9p/xfIJZbqDTr1tEsIs7tscDGPCD0aTe3HUv71+5J6GvwM+KdvL8N/wBpjxOL2J5TpHimeZlbgyol0XB/4EoB/GvVy9Lnk+tgP2H/AGUP2c9G/Z6+FWnaTDZQf8JFdwpPrOoIMvPcFeV39diZKqOnU4yTXtXlLjGPxzzWf4f1yx8QaLY6pp9yl3Y3sCXME8fKyRuoZWHsQQa0gcjNebOTlJuW4Hi/7VX7OujftD/C7UNHntIP+Egtonm0a/f5Xt7jGQN39xsBWHTHOMgV+TP7F/xDvfhN+034QmMktrBe3y6Nfwn5Q0czCMq49FfY3PQoD2r9wNb1iy0DSrvUtRuY7KwtIXnnuZThIo1UszE+gAJ/CvwX+HkUvxK/aS0A2EUkLaz4ohmRF5aJZLoOT/wFST+Fepg25U5wlsB9onqaKD1NFfwgf1qFAooFAH3T8Cf+SSeGv+vdv/Q2rvK4P4E/8kk8Nf8AXu3/AKG1d5X9hZR/yLsN/gh/6Sj+Xcz/AN/r/wCOX/pTCiiivWPMCkIzS0UAfOn7TPwkNzG/i7SYCZUGNQiQfeXtKB6jgH257GvmXFfpDPbx3MMkUqLJG6lWRhkEHgg18WfHX4Vv8OvEZmtIydEvmL2zDpEe8R+nb2x71+EcccPewm80w0fdl8aXR/zej6+fqfsvCGee2gsuxD95fC+67eq6eXoeY0UUV+PH6gFFFFAHb/CX4lXPw28URXgZ5NOm/d3lurffT1HbcOo/H1r7l03ULbVtPt72zlWe1uEEkcqHhlI4NfnHXv37NPxa/se7Twrqs2LK5fNnM7cRSH+D6N29/rx+rcE8Q/Uq39nYmX7ub91/yy7ej/B+rPzfi7I/rdL69h178Vqu6/zX5eiPqeijNFf0EfiQUUUUAFITgGlooA/FH/gotoV3o/7WXiya5iaOPUI7W8t2ZcB4zAi5Hr8yMPqDX3z+z1+3H8IH+C3g6z1jxdZ+H9W07S7bT7uwv96ukkUaxkg7cMp25BHY+tdt+1n+yP4f/ah8O2iXFwdG8S6fn7Bq8cQkKqeTFIvBZCeeoIPI7g/n3rH/AASz+NVjfyw2n/CP6nbqfkuYtQKBh/uugIP+ea9iM6OIpRhUlZoD9Ff+G2fgb/0UrRf++3/+Jo/4bZ+Bv/RStF/77f8A+Jr83f8Ah198cv8AoH6J/wCDRf8ACj/h198cv+gfon/g0X/Cp+r4b/n5+KDU/SL/AIbZ+Bv/AEUrRf8Av43/AMTXr+h65ZeJNJstT024S7sLyFLi3uI/uyRsAysPYgg/jX4/f8Ov/jkOf7P0T/waL/hX6wfB/wANXvg34WeENC1JVTUdN0m1s7kRtuUSRxKrAHuMjrXLXpUqaXs5XA7CiiiuMBGXNfnH/wAFSP2a77Urm3+LOgWzXKwQJZ63BCmWRFz5dycdVAwjHsAp6dP0dqG6tIL2CWC4hSeGVSjxyKGVlIwQQeoIrajVdGamgPyF/Yu/b2n/AGetO/4RLxXZXOs+DTKZLd7Ug3GnlmJfYrEB0JJbbkYJJHWv0G0r9uv4FatYx3SfETTbdZBkR3SSwyD2KsgIrwj47/8ABLTw5421efWPh9qy+D7mfLSaVcQmWyLZ6xkHdGD3HzD0AxivmnUP+CWvxttLp4oI/D99GvSeHUiqt+Dop/SvTksLXfPzWYH6M/8ADbPwN/6KVov/AH2//wATSH9tn4HAcfEnRT/20b/4mvze/wCHX3xy/wCgfon/AINF/wAKP+HYHxyX/mH6L+GqL/hUfV8N/wA/PxQan67+IvFmn+FvDGo+INQnWHSrC0e9nnJ4ESqWJ/IV+FPxH8YeIv2qfj/ealDbtJqviTUlttPstxYQxlgkMWfRV25PsTiv1T/bT+F/xN+LPwg03wT4At7YLeSIdXlnvBBmKMArEMj5gz8n2TB614/+wr+wh4l+DHxMvPGHxBtbAXVlbeVpENtOJwskgIklJA+UhflH++fSpw0oUYSqN69gPsH4HfCyw+Cvwr8PeDdOPmRaXbLHLPt2+fMfmlkx/tOWPtnFYP7TnwRtPj78Hdf8KzJGb+WP7Rps7gAwXaDMbA9geUP+y7CvWFUKMAYFBAP1rzlOSlz9QPwi/Zt+LGpfsz/H7S9Xv0nsYbS6bTdbsyCG8gttmRl7lCAwH95BX6+/tM39tq37LXxBvrK4ju7O58PXE0M8TBkkRoiVZSOoIIIr5H/bK/4J6+LPiT8Xrjxd8OYLJ7bWIxLqNtd3Ig8q5HDMuRyHGCfRg3qK9n+GPwg+KsH7HHiX4XeLbOyPiGPTrjTdInivRIk8DofKWRsfKUJKem0L3zXp1506rhVT10uB+f3/AATr/wCTu/A/0u//AEllr9s6/NP9kH9hH4q/Br9oHwz4u8SWWmRaNYfaPOe3v1kcb4JEXCgc8sK/SyscbOM6icXfQBCM15z+0p/ybp8VP+xU1X/0jlr0euN+NHhm+8a/B7xz4e0tUfUtX0K+sLZZG2qZZbd0QE9hlhzXFDSSA/Hv/gnl/wAnd+Bf966/9JZa9p/4K8/8lT8C/wDYGk/9HtW7+yP+wd8V/g58f/C/i7xHZaXFo+ntOZ2t79ZHAaCRBhQOeWFek/8ABQH9kj4hftFeOfC+qeD7awntNP057aY3l2sJDmUsMAjkYIr2ZVaf1qMubSwdDqP+CXihv2VY1bo2sXoP/jlfmN8Q/D2rfAP9oDVLO7tyL/w9rf2mESLhZkSXzInH+y67WHsa/XX9hz4MeJfgR8D4/C3iuG3h1VdRuLorazCVNj7dvzDvweKz/wBrH9ijwx+0zDDqInPh/wAXWsflw6tDFvWWMdI5kyNyjPBByPpxWFPERp153+FgO8Bf8FA/gv4x8M2WpXvi228OXsiD7Rpuph0lgfHK524YejKSDXR/8Ns/A3/opWi/99v/APE1+des/wDBLL40WF88NmfD+qW45S4i1Axgj3V0BB/P61R/4dffHL/oH6J/4NF/wqvq+Feqn+IH6RH9tn4G4P8AxcrRf++3/wDia+H/APgpZ+zvMuvW3xk8MwyX2g6zDF/arQIWWCTaBFOT12SJtGSOGHJ+YAee/wDDr745f9A/RP8AwaL/AIV+s3h/woi/DnSvDutWsN5GmmQ2N5bSKJY5MRKjqcjDAkH61m3TwslOlK/cD8wv2NP+CgzfBrRLfwV49gudT8Lwtiw1C2AaewU9UZf4488jHzLzjIwB91D9u/4Ef2T9v/4WJp3khN3l+RP5v08ry9+fbGa+efjd/wAEptI8Sandat8N9dXw205L/wBjaijSWyMe0cg+dF9iGx244Hz9/wAOsvjX/aX2b/inDDnH2z+0m8r648vf/wCO1rKOFrvn5rMDo/2zf+Chf/C5NDuPBXgCC603wzcEpf6lcqEnvkHREXkpGTyc/M3AIAyDr/8ABMT9mq81vxePivrtrJb6RpYeLR1lTAurhgVaVc9URSw92PX5TXovwS/4JSaT4d1S11T4ka+viEwkP/Y2mI0ds7ekkhw7r7ALnvxwfvfR9FsdC0q106wtIbKxtYlhhtoECRxoBgKqjgADsKzq16dOn7Kj94H50HqaKD1NFfwmf1qFAooFAH3T8Cf+SSeGv+vdv/Q2rvK4P4E/8kk8Nf8AXu3/AKG1d5X9hZR/yLsN/gh/6Sj+Xcz/AN/r/wCOX/pTCiiivWPMCiiigArB8ceD7Hx14au9Iv0BjmX5JNuWif8Ahce4P+Het6kIzWNajCvTlSqq8ZKzXdM1pVZ0ZxqU3aSd0z88/F3ha+8GeIbzSNQTbcW743dnX+Fx7EVj19m/H34UL4/0D7bYx/8AE8sELRADmdOpjPv1I98+tfGjxmNmVwVdTggjkGv5Z4jyOeSYx096ctYvy7eq2f39T+jMiziGb4VVNprSS8+/o/8AgdBtFFFfJn0gU5HaN1ZWKspyCOoPam0U07agfZnwB+LC+PdAGn38qjXLBMSAnmeMYAkHvyAffnvXrOc1+eXhLxVf+DfEFnq+nSeXc277sH7rr3VvYjI/Gvu7wN4ysPHnhu11ewfMcoxJGfvROPvIfcV/R/B3EP8AamH+qYh/vYL/AMCXf1Wz+/qfg3FWR/2dX+s0F+6n/wCSvt6Pp9xv0UUV+kHwYUUUUAFFc38R/HFj8NPAmu+KdTYLYaTZyXcuTjcFUkKPdjgD3Ncn+zp8ZT8b/hVpviS5s10zWVkkstW00BgbS8ibbLGVb5l5wdp5AYZquV8vN0A9Qor5y1b45fE/W/jz408AeCfDvhW7t/DNtZ3M1xrmoXNu8wnhDgL5cUgyCSOQO1aPgX9pDWvFuteKfAuq+Ef+EU+Kekac2oWuk3t0JrLUI8EJLFOuMxl8Kxx8ue5BA09lK1wPfKK83/Z/+Lo+Nfws0nxS9qmn38vmW+oWCsSbS6jYpLEc8jDAnnnBB71xnw7/AGoIPEXw88d/EbX4LXSfAOjajc2+l6hCzO9/bQtsM4HQ7nyqhepBFT7OV2rbAe90V85aJ8Tfj78QtFHiPw54F8KeH9FuF82x07xPqNwNRuIjyrOIkKRFh0DE4J545rs/g78eU+Idjr9l4h0lvB3i7w0wTW9FvJVcWylS6TLIOHiZQSG9j6ZLdOSVx2PWqK+ePDHxm+Kfxnhn1v4eeGPD+k+DCzLp+qeLLicT6mo482OGFTsiJBwzNkjBA547r4TfEDxt4jvda0jxz4JPhfU9LMe2+s7kXOn6gj7sNBIQGyNvKsoIyM9cBSpuO4HptFeGftE/tR6V8ANd8E6de2/2s63fhL4oCTY2IIR7lsdAskkQ56jdjmvUfGnieTwx4H17XbeOO5k07Tp76ONjhZCkTOASOxxS5JJJ9xHRUV8veGvj78a774X6T8Q5fhz4a1/w/qFimpCx0LWZl1GO3ZA+fLlhCMwGflVzk8DNd8/7U/gr/hRkHxUjuJ5dCuEC29qIv9LluSSq2ojyf3pcFcZxwTnHNW6U1+QHsdFfO0Hjv9o3WNGTX7PwH4L022kXzo/Dupatcf2kyddrSLH5SuR0BOB3IwRXXeAf2hdP8YfDjxB4jvdLudE1Xw0k6a7oFxg3NjPDGXaM9AwYAFXHDAg+uE6ckr7get0V83fC/wCLnxt8faf4U8YHwl4Vn8E+IZUcWFpfyrqVjaSfcneR/wB1IQOSigHkAc5x9II25QfWpnBwdmAtFFc94/8AG+nfDjwdrPibV5PK0zSrSS8nYfeKqM4XPUnoB6kVKV3ZAdDRXk/7NXxzj+P3wtsfExtV07U1lktNS03ndaXCHlCDzypVhnsw78Vzvjr4u/ELV/jDf/D34a6b4d+1aPpkOpapqfiWSbygZmZYooo4juYnYSW6Ae+AdPZy5nF9APeqK8h8QfGbXfht+z/qvjzx34ai0zXdJtZJLnSLG7E8ckgk8uPZJ2VyUPIyobkEisv4a+MfjbqGs6BceLfD3hGTw1rEBmkl0K8mFxpmULxiQS8TAjCkpjnJ6c0ezdmwPcqK8M8ffHvxJN8SZ/h38M/DFt4m8S2UKXGrajqVy1vpukq4zGsrorM0jD5tijOMH1xjXfx5+Ivwj1vT/wDhbfhrQoPCN/OlqPFPhi6mlgsZnO1BcxSqHVS3G8ZUZGe+BUpMD6Morx741fH2b4d6poXhbwxobeMPH2v7n0/R4phFGkK/fuZpDkJEp79+cdDVbw/qvx5sPEejnxJpngbUdBuphHfLok11HdWaEffUy/LKAeoAU98UvZu12M9qorzT4cfFW88bfEj4l+GrixgtoPCl/a2kE8bEtOstqsxL54BBbHFct8Y/2pdJ+EXxc8A+C7qAXH9vzFdQuVz/AMS+Jz5dvI3YB5jt57Kx9Mipyb5Utf6Yj3SiuI+Mnj65+Gfwn8WeLbW2iu7nRtMnvo7eclUkaNCwViOeSO1eMf8ADQPxi8M/DzTvH2vfDvQNd8KXFlHqdz/wi+ryte2tq6K+8wzxIHKqeVVj07DmiNOU1dAfT1FeQeKf2m/C2gfB/SPiBY+drlprgij0XTrND9q1C4lyI4EU9GyDuz93afx5aTxt+0lHpQ10eAfBT22PNPhxdYn/ALS2f3PN8vyfM9s496apye+nqB9EUV45YftMaHqXwN174jxWdwq6DBONT0WX5bq0u4R+8tZPRg2BnHRgcYrD+F3xC+N3iOfwnrWu+GfCc/hLxBEtxImj3kovNMikj8yJ5DJ8k3G0EIActxkc0ezlZt6WGfLJ6mig9TRX8RH9aBQKKBQB90/An/kknhr/AK92/wDQ2rvK4P4E/wDJJPDX/Xu3/obV3lf2FlH/ACLsN/gh/wCko/l3M/8Af6/+OX/pTCiiivWPMCiiigAooooAK+Wv2l/hL/ZN4/ivSoT9juG/06JBxFIf4wPRu/v9a+parajp1tq1jPZ3kKXFrOhjkicZDKeor5/PMopZ1g5Yapo94vs/8uj8j28nzSplOKjiIarZruv628z84yMUV3Pxd+Glz8NfFMlnhn06fMllOxzvT+6T/eHQ/ga4av5SxeFq4KvPD142lF2f9fkf0jhsRSxdGNei7xkroKKKK5DpAda9M+BvxVk+HPiRYrqR20S9YJcxjkRnoJQPUd/b8K8zoBrvwONrZfiIYmg7Si7/APAfk+px4zCUsbQlh6yvGS/r5o/SGGeO4hSWN1eN1DKynIIPQ1JXzl+zJ8WTcInhHVZsyICdPlkbqOpi/DqPbI9K+jc1/V2T5rRzjCRxVHruuz6r+ump/NuaZbVyrFSw1Xps+66P+uoUjHapJ4FLSMu5SM4z3r2zyD5H/bG8aal4n8Z+CPhnoHh7UfGKLcReJfEOlaSyb5LGGQeTExdgu15QCQT0QHHIrH+EHxG1nwX+1Nq0ev8AgnWfh/4a+I4WSzttXeJkOrwJh9nlsQPMiAyTgllA54r6m0T4X+HfD3jbX/F9lYeX4i12OGK/vnmkkaRYgQihWYqgAPRAAcAnJFHjr4Y+HviTDpUfiGx+2/2XfxanZOsskLwXEedjq0bKeMnjODnkGupVYqPJbSwzw/4UMo/bh+OxbGBpmiYz6/ZxVTVNStfiX+3X4Xfw5KtxF4C0S+TxBeQ8oJLkbIbUsOrqfnI7c98ivR/Gf7KHw18feMNR8U6zo95LrmopHHd3NrrF7aidI0CIrJFMqkBQBjHr612Xw7+FPhT4TaKdJ8I6HZ6FYMwd4rWPBdsY3Ox+Zz7sSfeh1I/Et7W/CwHxx8ZtQ174BePPiT4C8LxStL8XRFd+GvL+VLfUZpFt71SR907GWXd6Ac5Fen/tH/C+H4dfseWnh3SrFtT0jwq2mXF7aogzeWttcRyXGV/2lV3I+tfQHiD4eaH4o8R+G9d1GySfU/D08lxp8x6xNJE0bfUENn6qp7V0FzbpdQtFIqujcMrDII9CPSh1vhdtt/69AuZnhPxNpXjLw5p2t6LeRX+l38Kz21zEcq6MMg//AFu1fJ/jjR7n40/Hj4y/8IVMt1BafDm48J3N3E+IpNVllMkcG7oSihgx/h8zFeoz/sVfDH+1J7vT7TWdAt7mRpbnTdE1y7s7OZm6kxRyALn0XaK9T8E/Dvw98N9Bi0XwxpNrommRksILSPbuY9WY9WY92YknualSjTu46geafs4+NbP4h/s86JF4XvYdP1fTdLXSJ4Zot502+iiCFZYsgnYwzjjcOnWuI+Dvj74n337ReueDdc8Y6R408N6BpQn1TUNM0hbNLa8dh5duWDvlwoZyAeMYOMV6H4z/AGTPh3408S3XiBrC/wBC1m8x9svPD2pXGnNdjOf3oidVcnnLEZ5611nhj4MeEfBXgi78I6DpCaRoV3FLFPDZyPHLJ5ilXdpg3mFyD9/du4HNNzhrbr5bfMD4yt/GOpfGnxn8UvFcnwi8RePfDPiC1k8LaJfWEkCxQ6fCzLK6eYwO95gZMgfLtUA8GvVfgt8Q9X8XfskeN9A8VQTWfjTwjpN9ouq210R54KWrGGRxk8vGVyckEqxBr6T8HeDNI8AeGNN8PaBZx6do+nQLb2trHkiNB0GSSSepJJJJJJOTWJP8GfClz4l8S68+nMNT8SWA0zVpUuJUW7t1UqoZAwUMFZlDgBgCeaqVaMtLaLb5AcD+zt4t0fwP+yF4A1zXL6DTtLsPDNrPcXMzBVRREPzJ6AdSeK+V/DejXnhz9mj4c+OdT0+a38JW/wAR08VXNoYyRa6ZLO4jlK4+6CVbp0YHoa+qtL/Yl+DmlSWJHhJr6Gx/49rTU9Uvb22ixjG2GaZ0GMD+GvY7vQrHUNKm0y6tYLjTZoTbyWkkYMTRkbShXoVI4x0xR7WMW3HW7uBJp+pWep6db31rcw3VncxrNDcROGjkRgCrKw4IIIOa+Wfhl4m0CT4u/tDfEuaaN/hwkFnYz36RmW3u3tbdhdMqqD5ioG2kgEHJAzzXb2/7EfwwsriQWltrlhpUu8volnr97Dp7Fjlv3KygYOfu/d9q9b0XwFoPhzwvH4b0vSbKx0GOEwLp0MCrBsOdylBwQcnPHOeazUoQTSd7iPlfx74ctP2d/DuhfE34R+K7mz8M6lqFhH/whks/2jTNTiu5UXFojfNC+JTJ8hx8p4HOfsWLPlLnrivFvC37Hfww8H+KbPXdP0e5eSwla406xu7+eey0+QkkvBA7lEOTnpwemK9rUbVA64oqSUrW18xikgda+T/20/GOo694h8FfC/Q/Dt94w+3TJr+v6PphQTS6ZbyqBGd5ChJJcAknohHevq913jFctpPwy8P6L441vxha2bDxFrMMVveXsk0khaOIYRFVmKoo5OFABJycmppyUJczEfK3wt+I2seCf2prp9Y+H2tfD7w18SI1jEerNE0Y1eBCd6mNiAJIuCDyWUHpnHqnjvwB8Pvj5491m20zW9Q8P/ErwokdrNrWhTPa39msq+ZGjHG2WM9cEEcnBBr1Xx58M/D/AMS9NsbHxDZG9t7G9h1G2KTSQyQ3ERzHIjxsrKw5HB5BIPBrlPiZ+zN4G+K+uwa3rNneWutRxC2bUdIv5rGeaDPMUjRMu9Djo2SOxFa+0i5KWzsM8x+FvxrsdX+A3i+X4wX1hqui6Hrlz4Yu9YazLW+pxK6RJK8agj5jJhiPlyM8c4z9T8L337MHxD+Hi+C/FGpX/g3xXrceiyeDdTn+2R20bxu/n2cjEuiRhASpJGD16CvoCw+D/hDTPh4ngWDQLFfCQtzanSWi3QtGTk5B5JJ5LE5J5znmuU+HP7Kvw++F/iSLXtJsL261W2jaCyn1XUJ7z7DEeDHAJGIjXHHAzjjNCqQ1ffp0/wCABw/7Od5D4R+M/wAavCGtyrD4o1DxFJ4gtUlPz3mnTIvkvGT95Y8FCB90jFbH7bfiPSdK/Z18UaTeILvUfEMQ0fSLBRulur2UhYhGvUlWw/HTb613PxS+AHgj4xvZz+JtI8/ULI5tNTtJ5LW8tuv3Jo2VwOScZI9qzPAX7MPgT4f63ba3bWd7rGu2wIg1TX9Qn1C4gB6+WZnYR57lACe9Lng5Kb37AePI6/CX9rrwbqnjCdLXT9e8Ex+H7DU7ogQrqEUqO0Jc8KzgcZPO7AzzX1hLeW1oqGeeKLe4jUyMF3MT8q89z2Fc/wDEL4ZeGfir4am0DxXpFtrelSkMbe4U/Kw6MrAhlYZ6qQa4HwT+yR8PfAmv2Gs2dtqmoX2mvv086vq91eR2RwR+6jkkKqQCcHBI9amUozSb3QHO/BXULfS/jl+0he3MqxW1vq2nSyyE8Iq6bGWJ+gB/Kvm2z1nxD8a9D+KviaX4O+KfEsfxAPkaLrFpLbrHZ2VvxZmMO4YMJV81iMAsBjgV9wXnwT8JX8PjSObT5NvjIKNcMd5PGbvbEIhyrgoNihcJtyM+prqdB8PWHhjRrDSdLt0s9OsII7W2tohhYokUKqj2AAFWqyi7pa6fhb9QPlaX4m6h8Tf2BfH8uvo1v4t0bQtR0TXbaXiSK9t4ikm/3YbX9Pn44r1Xw9470D4afsqeGPEfiWeCDR7HwrYvOszACUm1QCIA9WckKB3Jrpr34D+Cr9/GzS6S2PGkYi12NLqZUvFEZjztDgI20kFkCse5Ncnon7GXwh0LULG9j8KG+msNv2VdW1K7v44MdNkc8rouMDoO1DnTatqtb/1qB8t+C/DV/wDCf4P/ALLnijxdbvD4d0XWbq41NrgfLYre+Z9kllB+6ql05PQkdzX6EfbLY2guRNEbbZ5on3DZsxndu6YxzmqWveGNO8UaNd6Tq9pBqWm3cZhuLS5jDxyoeoZTwRXjFl+xF8L7BzDHb662jH/mBPr94dPx/d8nzcFf9k5XtjFKdSNXWWj/AKYHnHwd8U+F7O0/aD+JOveWPhZreuCOG4eBpre8jjjEE8yoAd0buwG4Ag4PpVnxH4Vk/Zj8S+AtX+Hniq+m8H+Jtfs9Gl8GX1x9rs/JuCf3tkxy0YQAvgErj0HFfTZ8B6AfCp8MjR7EeHjB9l/ssW6i38nGPL2YxtxXnXgL9kr4c/DnxRa69pemXc99Ygrpy6lqE93FpynqtskjlYwRxwMgcA1XtYttv7vkB8fHqaKD1NFfw4f1oFAooFAH3T8Cf+SSeGv+vdv/AENq7yuD+BP/ACSTw1/17t/6G1d5X9hZR/yLsN/gh/6Sj+Xcz/3+v/jl/wClMKKKK9Y8wKKKKACiiigAo60UUAcj8Tvh7Z/EfwxPpk4WO4Hz21yRkwyDofoehHoa+Ftb0a78PardadfwmC7tpDHIh7EfzHvX6L14d+0j8Jv+Eo0pvEemQltVsk/fxIvM8I6/Vl6/TPoK/L+NeHv7QofX8NH97Bar+aP+a6eWnY/ROE88+pVvqVd/u5vTyf8Ak/z17nyXRQRiiv53P3EKKKKAJbW6msbmK4gkaKaJg6SKcFWByCPxr7d+C3xQh+JPhlXlZE1e0Aju4VPfs4Ho388ivh2um+Hnjq9+H3ie21azbcEOyaE9JoyeVP6YPY19lwvn0skxl5u9Kekl+TXmvxV0fLcQ5NHN8LaP8SOsX+no/wAz7/orL8N+I7HxXolpqunTCa0uU3ow6j1B9CDkEe1alf1FTqRqwVSDunqn5H87ThKnJwmrNaNBRRRWhAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAH5tHqaK9i/sLTf8AoH2v/fhf8KP7C03/AKB9p/34X/Cv48+o/wB78P8Agn9S/W/7v4njtAr2L+wtN/6B9p/34X/CkOhabj/kH2v/AH4X/Cl9R/vfh/wQ+t/3fxPoj4E/8kk8Nf8AXu3/AKG1d5XL/DCGO38BaPHEixxrEQEQYA+Y9q6iv6wypcuX4df3I/8ApKP5rzJ82Nrv+/L82FFFFeoecFFFFABRRRQAUUUUAFIRnrS0UAfIH7RHwkPg7WjremwsNGvpMuqjiCY5JX2U9R+IrxkjFff3xJtILzwPrEU8Mc8ZgJKSKGGRgjg18x/2Fpv/AED7X/vwv+FfzjxdkdDBZi3h3ZTXNa2zbd7eWl/I/eOGc3rYvApVldwfLe+6srXPHaK9i/sLTf8AoH2n/fhf8KP7C03/AKB9p/34X/CvivqP978P+CfW/W/7v4njtAOK9i/sLTf+gfaf9+F/wo/sLTf+gfaf9+F/wo+o/wB78P8Agh9b/u/iL+zz8WT4L1saPqU5Gi37gBmORBKeA3sp6H8D2r7BUgqCORXx7/YWm/8AQPtf+/C/4V9UeCGLeENHJJJ+yx9fpX7fwLjK0qM8DUfNGGsX1SfT07dj8h4xwtJVYYumrOej87dfXubdFFFfqh+cBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAf/9k=" alt="Reigota e Camilo Advogados Associados" width="240" height="93">
+    <p class="cred">Calculadora criada por <b>Dr. Enrico</b> e <b>Dr. Victor</b></p>
+  </div>
+  <h1>O reajuste do plano de saúde está acima do permitido?</h1>
+  <p>Responda 5 perguntas e veja a diferença na hora.</p>
+</header>
+
+<main class="band">
+<div class="wrap">
+  <div>
+    <div class="q"><div class="n">1</div><div>
+      <h3>Que tipo de plano é?</h3><p>Está escrito na carteirinha.</p>
+      <div class="seg"><button type="button" data-t="ind">Individual ou familiar</button><button type="button" data-t="col">Coletivo ou empresarial</button></div>
+    </div></div>
+    <div class="q"><div class="n">2</div><div>
+      <h3>Quando o plano começou?</h3><p>Data de "vigência" ou "início" na carteirinha.</p>
+      <input type="month" id="ini" autocomplete="off">
+    </div></div>
+    <div class="q"><div class="n">3</div><div>
+      <h3>Quanto pagava no começo?</h3><p>Valor da primeira mensalidade (contrato, proposta ou primeiro boleto).</p>
+      <div class="money"><span>R$</span><input id="v0" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    </div></div>
+    <div class="q"><div class="n">4</div><div>
+      <h3>Quanto paga hoje?</h3><p>Valor do último boleto.</p>
+      <div class="money"><span>R$</span><input id="v1" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    </div></div>
+    <div class="q"><div class="n">5</div><div>
+      <h3>Data de nascimento do titular</h3><p>Opcional. Serve para mostrar as mudanças de faixa etária no período.</p>
+      <input type="date" id="nasc" autocomplete="off">
+      <div id="fxBox"></div>
+    </div></div>
+    <div class="q"><div class="n opt" aria-hidden="true">+</div><div>
+      <h3>Tem a carta de reajuste ou os boletos?</h3><p>Opcional. Com os reajustes que a operadora aplicou de verdade, a devolução sai calculada mês a mês, e não estimada.</p>
+      <button type="button" class="p g sm" id="hxT" aria-expanded="false" aria-controls="hxBox">Informar os reajustes</button>
+      <div class="hxbox" id="hxBox" hidden>
+        <div class="seg" role="group" aria-label="Como informar os reajustes"><button type="button" data-m="pct">Em % (carta de reajuste)</button><button type="button" data-m="brl">Em R$ (boletos)</button></div>
+        <p class="hxhelp" id="hxHelp"></p>
+        <div id="hxRows"></div>
+        <label class="chk" id="hxOldL"><input type="checkbox" id="hxOld"> Mostrar também os anos anteriores (opcional: serve para conferir com a primeira mensalidade)</label>
+        <p class="hxst" id="hxSt" aria-live="polite"></p>
+      </div>
+    </div></div>
+    <div class="q"><div class="n opt" aria-hidden="true">+</div><div>
+      <h3>Tem a tabela de faixas etárias do contrato?</h3><p>Opcional. Confere as duas travas da RN 63/2003 e já preenche os reajustes por idade da pergunta 5.</p>
+      <button type="button" class="p g sm" id="rnT" aria-expanded="false" aria-controls="rnBox">Conferir a tabela</button>
+      <div class="hxbox" id="rnBox" hidden>
+        <p class="hxhelp">Percentual de aumento ao entrar em cada faixa (está na tabela do contrato).</p>
+        <div class="fx" id="rnIn"></div>
+        <div id="rnRes" aria-live="polite"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <aside class="res" id="res" aria-live="polite">
+    <div class="demo" id="demo"><span class="pill">Exemplo fictício</span><p id="demoTxt"></p></div>
+    <div class="lab" id="rLab">A mais por mês</div>
+    <div class="big" id="rBig">—</div>
+    <p class="sub" id="rSub"></p>
+    <div class="rows">
+      <div class="row"><span>Paga hoje</span><b id="rHoje">—</b></div>
+      <div class="row"><span>Deveria pagar (índices ANS)</span><b id="rDev">—</b></div>
+      <div class="row"><span>Aumento total cobrado</span><b id="rAc1">—</b></div>
+      <div class="row"><span>Aumento total permitido</span><b id="rAc2">—</b></div>
+      <div class="row hi"><span id="rRestL">Devolução estimada</span><b id="rRest">—</b></div>
+      <div class="row"><span>Valor da causa sugerido</span><b id="rCausa">—</b></div>
+    </div>
+    <details id="ytBox" hidden>
+      <summary>Ver ano a ano</summary>
+      <p class="hint" id="ytCap"></p>
+      <div class="tw"><table class="yt" id="yt"></table></div>
+    </details>
+    <div id="rWarn"></div>
+    <p class="cta" id="cta">Agora faça o seu: responda as 5 perguntas e o resultado do seu caso aparece aqui.</p>
+    <div class="btns">
+      <button type="button" class="p" id="bCopy">Copiar resumo</button>
+      <button type="button" class="p g" id="bSave" aria-expanded="false" aria-controls="saveBox">Salvar cálculo</button>
+      <button type="button" class="p g" id="bZero">Começar do zero</button>
+    </div>
+    <div class="save" id="saveBox" hidden>
+      <p class="hint">Grava este cálculo na planilha do escritório (pasta "Ferramentas - Reigota e Camilo").</p>
+      <label>Nome do cliente<input id="sNome" autocomplete="off" maxlength="120"></label>
+      <label>Código de acesso do escritório<input id="sCod" type="password" inputmode="numeric" autocomplete="off" maxlength="20"></label>
+      <div class="btns"><button type="button" class="p sm" id="sGo">Salvar na planilha</button><button type="button" class="p g sm" id="sNo">Cancelar</button></div>
+      <p class="st" id="sSt" aria-live="polite"></p>
+    </div>
+    <details>
+      <summary>Ajustes avançados</summary>
+      <label class="chk"><input type="checkbox" id="presc" checked> Só os últimos 3 anos (prescrição, Tema 610/STJ)</label>
+      <label class="chk"><input type="checkbox" id="dobro" checked> Devolução em dobro após 30/03/2021</label>
+    </details>
+    <p class="hint">Como calculamos: aplicamos à primeira mensalidade os reajustes anuais autorizados pela ANS, no mês de aniversário do plano, mais os reajustes de faixa etária que você informar. Sem os reajustes reais, a devolução é uma estimativa que distribui o excesso igualmente entre os anos. Com eles (bloco "Tem a carta de reajuste ou os boletos?"), o cálculo é mês a mês: cada reajuste anual acima do índice da ANS é trocado pelo índice, e os que ficaram abaixo dele são mantidos.</p>
+  </aside>
+</div>
+</main>
+
+<footer class="band note">
+  <p>Índices ANS dos planos individuais de 2000 a 2026 (ciclos de maio a abril; 2026: 5,11%). Em plano coletivo não há teto da ANS, mas esse índice é o parâmetro usado pelos tribunais quando a operadora não comprova o cálculo do reajuste. Valores nominais, sem correção nem juros. Valor da causa sugerido: devolução mais 12 diferenças mensais (art. 292, §§ 1º e 2º, do CPC). Nada fica guardado no navegador: ao recarregar ou fechar a página, tudo é apagado. Só o botão "Salvar cálculo", com o código do escritório, grava o cálculo na planilha.</p>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const ANS={2000:5.42,2001:8.71,2002:7.69,2003:9.27,2004:11.75,2005:11.69,2006:8.89,2007:5.76,2008:5.48,2009:6.76,2010:6.73,2011:7.69,2012:7.93,2013:9.04,2014:9.65,2015:13.55,2016:13.57,2017:13.55,2018:10.00,2019:7.35,2020:8.14,2021:-8.19,2022:15.50,2023:9.63,2024:6.91,2025:6.06,2026:5.11};
+const AGES=[19,24,29,34,39,44,49,54,59];
+const $=id=>document.getElementById(id);
+const num=v=>{let s=String(v??'').trim();if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?null:n};
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pc=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const pc2=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const mI=s=>{if(!s)return null;const[y,m]=s.split('-').map(Number);return y&&m?y*12+m-1:null};
+const lab=i=>`${String(i%12+1).padStart(2,'0')}/${Math.floor(i/12)}`;
+const ansFor=i=>{const m=i%12,y=Math.floor(i/12);return ANS[m>=4?y:y-1]};
+const esc=v=>String(v??'').replace(/[<>"&]/g,'');
+const d=new Date();const NOW=d.getFullYear()*12+d.getMonth();const DOB=2021*12+3;
+// Endereço do web app do Apps Script (recebe o "Salvar cálculo" quando a página roda fora do Google)
+const API_URL='https://script.google.com/macros/s/AKfycbz_zjZ9UeqX_ovJ_RxkZwY5gDPabAqbAnXY_K_sUpIVrqYxixK0BYSSBGL5nQYn9Q3liA/exec';
+const per=s=>s+11>=NOW?`Desde ${lab(s)}`:`${lab(s)} a ${lab(s+11)}`;
+const ansTxt=b=>{const a=ansFor(b);return a==null?'índice ANS não cadastrado':`índice ANS ${pc2(a)}`};
+const x2=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:n>6&&n<6.005?3:2});
+// Faixas da RN 63/2003 (2ª a 10ª): idade em que o aumento entra e rótulo da faixa
+const RNB=[[19,'19 a 23 anos'],[24,'24 a 28 anos'],[29,'29 a 33 anos'],[34,'34 a 38 anos'],[39,'39 a 43 anos'],[44,'44 a 48 anos'],[49,'49 a 53 anos'],[54,'54 a 58 anos'],[59,'59 anos ou mais']];
+
+// A página sempre começa em branco; nada fica salvo no navegador.
+try{localStorage.removeItem('rc-revisional-simples-v1')}catch(e){}
+const blank=()=>({tipo:'ind',ini:'',v0:'',v1:'',nasc:'',fx:{},presc:true,dobro:true,hxOn:false,hxMode:'pct',hxOld:false,hp:{},hv:{},rnOn:false});
+const DEMO={tipo:'ind',ini:'2015-03',v0:'280,00',v1:'1.150,00',nasc:'',fx:{},hxOn:false,hxMode:'pct',hxOld:false,hp:{},hv:{},rnOn:false};
+let S=blank();
+const filled=()=>!!(S.ini||S.v0||S.v1||S.nasc);
+
+function crossings(st){const ini=mI(st.ini);if(!st.nasc||ini==null)return[];const[y,m]=st.nasc.split('-').map(Number);if(!y||!m)return[];
+ const b=y*12+m-1;return AGES.map(a=>({a,i:b+12*a+1})).filter(x=>x.i>ini&&x.i<=NOW)}
+function nextFx(st){if(!st.nasc)return null;const[y,m]=st.nasc.split('-').map(Number);if(!y||!m)return null;const b=y*12+m-1;return AGES.map(a=>({a,i:b+12*a+1})).find(x=>x.i>NOW)||null}
+
+// Aniversários do plano e quais deles o modo "histórico exato" precisa.
+// Em %: os reajustes dentro da janela (reconstrói o cobrado de trás para frente, a partir do boleto de hoje).
+// Em R$: a mensalidade de cada período que toca a janela (o primeiro período usa a primeira mensalidade).
+function plan(st){const ini=mI(st.ini);if(ini==null||ini>=NOW)return null;
+ const lim=st.presc?NOW-35:-Infinity,an=[];for(let b=ini+12;b<=NOW;b+=12)an.push(b);
+ if(st.hxMode==='brl')return{ini,lim,an,req:an.filter(s=>s+12>lim),old:[],c0:ini+12>lim};
+ return{ini,lim,an,req:an.filter(b=>b>lim),old:an.filter(b=>b<=lim)}}
+
+function hxData(st,P,v0,v1,fxm){
+ const H=(a,b)=>{let p=1;for(const k in fxm){const m=+k;if(m>a&&m<=b)p*=fxm[k]}return p};
+ const G={},w=[];
+ if(st.hxMode==='brl'){const V={[P.ini]:v0};let miss=0;
+  for(const s of P.req){const x=num(st.hv[s]);if(x>0)V[s]=x;else miss++}
+  if(miss)return{ready:false,miss,total:P.req.length};
+  for(const b of P.an)if(V[b]!=null&&V[b-12]!=null)G[b]=V[b]/(V[b-12]*H(b-12,b));
+  const C=i=>{const s=P.ini+12*Math.floor((i-P.ini)/12);return V[s]*H(s,i)};
+  const cn=C(NOW);if(Math.abs(cn/v1-1)>0.01)w.push(`Pelos valores informados, a mensalidade de hoje seria ${brl(cn)}, mas o boleto atual (pergunta 4) é de ${brl(v1)}. Confira os valores.`);
+  const lo=P.req.filter(s=>V[s]<30);if(lo.length)w.push(`Confira: valor muito baixo em ${lo.map(lab).join(', ')}. Se digitou o percentual, troque para "Em %".`);
+  return{ready:true,G,C,w}}
+ const use=st.hxOld?P.an:P.req;
+ for(const b of use){const x=num(st.hp[b]);if(x!=null&&x>-100)G[b]=1+x/100}
+ const miss=P.req.filter(b=>G[b]==null).length;
+ if(miss)return{ready:false,miss,total:P.req.length};
+ const C=i=>{let p=1;for(const b of P.an)if(b>i)p*=G[b];return v1/p/H(i,NOW)};
+ if(P.an.every(b=>G[b]!=null)){let ch=v0;for(const b of P.an)ch*=G[b];ch*=H(P.ini,NOW);if(Math.abs(ch/v1-1)>0.01)w.push(`Com todos os reajustes informados, a mensalidade de hoje seria ${brl(ch)}, mas o boleto atual é de ${brl(v1)}. Confira os percentuais e as faixas etárias.`)}
+ const hi=use.filter(b=>G[b]!=null&&G[b]>2);if(hi.length)w.push(`Confira: reajuste acima de 100% em ${hi.map(lab).join(', ')}. Se digitou o valor do boleto, troque para "Em R$".`);
+ return{ready:true,G,C,w}}
+
+function compute(st){const ini=mI(st.ini),v0=num(st.v0),v1=num(st.v1);
+ if(ini==null||!(v0>0)||!(v1>0)||ini>=NOW)return null;
+ const cr=crossings(st),fxm={};for(const x of cr){const p=num(st.fx[x.a]);if(p)fxm[x.i]=(fxm[x.i]||1)*(1+p/100)}
+ const P=plan(st),X=st.hxOn&&P&&P.an.length?hxData(st,P,v0,v1,fxm):null;
+ const ex=!!(X&&X.ready),G=ex?X.G:{};
+ let f=1,k=0,fxAll=1;const ser=[],noAns=[];
+ for(let i=ini;i<=NOW;i++){
+  if(i>ini&&(i-ini)%12===0){const a=ansFor(i),A=a==null?null:1+a/100,g=G[i];
+   // devido: índice da ANS; no modo exato, mantém o reajuste aplicado quando ficou abaixo do índice
+   f*=A==null?(g??1):(g!=null?Math.min(g,A):A);if(A==null)noAns.push(i);k++}
+  if(fxm[i]){f*=fxm[i];fxAll*=fxm[i]}
+  ser.push({i,f,k})}
+ const nA=Math.max(k,1),dev=v0*f,E=v1/dev,dif=v1-dev,lim=st.presc?NOW-35:-Infinity;
+ let rest=0;const yr=new Map();
+ if(ex||E>1)for(const s of ser){if(s.i<lim)continue;
+  const D=v0*s.f,C=ex?X.C(s.i):D*Math.pow(E,s.k/nA),x=Math.max(C-D,0),m=st.dobro&&s.i>=DOB?2:1;rest+=x*m;
+  const cs=ini+12*Math.floor((s.i-ini)/12),y=yr.get(cs)||{a:s.i,b:s.i,C:0,D:0,x:0,r:0};y.b=s.i;y.C+=C;y.D+=D;y.x+=x;y.r+=x*m;yr.set(cs,y)}
+ const causa=rest+12*Math.max(dif,0);
+ const w=[],miss=cr.filter(x=>num(st.fx[x.a])==null);
+ if(dif>0.5&&miss.length)w.push(`Faltam os percentuais de faixa etária (${miss.map(x=>x.a+' anos').join(', ')}). Parte da diferença pode ser reajuste por idade permitido: confira a tabela do contrato.`);
+ const nx=nextFx(st);if(nx&&nx.i-NOW<=6)w.push(`Atenção: próxima mudança de faixa (${nx.a} anos) em ${lab(nx.i)}.`);
+ if(st.tipo==='col')w.push('Plano coletivo: a tese é a falta de comprovação do cálculo do reajuste pela operadora; o índice da ANS serve de parâmetro.');
+ if(ex)w.push(...X.w);
+ if(noAns.length)w.push(`Índice da ANS ainda não cadastrado para o aniversário de ${noAns.map(lab).join(', ')}: nesse ano o cálculo não aplica reajuste.`);
+ return{ini,v0,v1,dev,dif,rest,causa,ac1:v1/v0-1,ac2:f-1,fx:fxAll>1,ex,X,yr:[...yr.values()],w}}
+
+// RN 63/2003, art. 3º (mantido na RN 563/2022): I) 10ª faixa até 6x a 1ª; II) variação 7ª→10ª não maior que 1ª→7ª.
+// Variações acumuladas são multiplicativas (não se somam percentuais).
+function rn63(st){const p=AGES.map(a=>num(st.fx[a]));const miss=p.filter(x=>x==null||x<=-100).length;if(miss)return{miss};
+ const f=p.map(x=>1+x/100),pr=(a,b)=>f.slice(a,b).reduce((m,x)=>m*x,1);
+ const r10=pr(0,9),v17=pr(0,6)-1,v710=pr(6,9)-1,p59=p[8];
+ return{p,f,r10,v17,v710,p59,t1:r10<=6+1e-9,t2:v710<=v17+1e-9,share:r10>1?Math.log(f[8])/Math.log(r10):0,
+  jump:p59>=80||(p59>30&&p59>=Math.max(...p))}}
+
+function renderRnIn(){$('rnIn').innerHTML=RNB.map(([a,t],k)=>`<label>${k+2}ª faixa · ${t}<input inputmode="decimal" autocomplete="off" data-rn="${a}" value="${esc(S.fx[a])}" placeholder="%"></label>`).join('')}
+
+function renderRn(){const on=S.rnOn;$('rnT').setAttribute('aria-expanded',on);$('rnT').textContent=on?'Fechar a tabela':'Conferir a tabela';$('rnBox').hidden=!on;
+ if(!on)return;const box=$('rnRes'),q=rn63(S),ini=mI(S.ini);
+ if(q.miss){box.innerHTML=`<p class="hxst">Falta${q.miss>1?'m':''} ${q.miss} de 9 faixas. Se a tabela não prevê aumento numa faixa, digite 0.</p>`;return}
+ let h='';const old=ini!=null&&ini<2004*12,tema=S.tipo==='col'?'Tema 1016/STJ':'Tema 952/STJ';
+ if(old)h+=`<div class="warn">Contrato de ${lab(ini)}, anterior a 01/2004: a RN 63/2003 não se aplica, por isso as travas não foram conferidas. Para contratos de 1999 a 2003 vale a Resolução CONSU 6/1998, com outras faixas; para os anteriores a 1999 não adaptados, vale o contrato, nos limites do Tema 952/STJ.</div>`;
+ else{const tag=ok=>`<span class="tag ${ok?'ok':'bad'}">${ok?'Respeitada':'Violada'}</span>`;
+  h+=`<div class="rnr">${tag(q.t1)}<div><b>Trava 1: última faixa até 6 vezes a primeira</b><small>A 10ª faixa custa ${x2(q.r10)} vezes a 1ª.</small></div></div>`;
+  h+=`<div class="rnr">${tag(q.t2)}<div><b>Trava 2: variação da 7ª à 10ª faixa</b><small>Da 7ª à 10ª: ${pc2(q.v710*100)}. Da 1ª à 7ª: ${pc2(q.v17*100)}. A primeira não pode ser maior que a segunda.</small></div></div>`;
+  if(ini==null)h+=`<p class="hint">Confira a pergunta 2: a RN 63/2003 vale para contratos assinados a partir de 01/01/2004.</p>`;
+  if(q.jump){const suf=q.t1&&q.t2?', mesmo com as travas respeitadas':', além da trava violada';
+   h+=`<div class="warn">Salto concentrado aos 59 anos: ${pc2(q.p59)}, que sozinho responde por ${pc(q.share*100)} de todo o aumento por idade. ${q.p59>=80?'Salto desse tamanho sustenta':'Vale avaliar'} a tese de percentual desarrazoado (${tema})${suf}.</div>`}}
+ let v=100;const rows=[`<tr><td>1ª</td><td>0 a 18 anos</td><td>—</td><td>100</td></tr>`].concat(RNB.map(([a,t],k)=>{v*=q.f[k];return`<tr><td>${k+2}ª</td><td>${t}</td><td>${pc2(q.p[k])}</td><td>${v.toLocaleString('pt-BR',{maximumFractionDigits:1})}</td></tr>`}));
+ h+=`<details><summary>Ver quadro das faixas</summary><div class="tw"><table class="yt"><thead><tr><th scope="col">Faixa</th><th scope="col">Idade</th><th scope="col">Aumento</th><th scope="col">Valor (1ª = 100)</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></details>`;
+ if(!old)h+=`<p class="hint">RN 63/2003, art. 3º, I e II, regras mantidas na RN 563/2022 (em vigor desde 01/02/2023). As variações acumuladas multiplicam os aumentos, não os somam.</p>`;
+ box.innerHTML=h}
+
+function renderFx(){const c=crossings(S),box=$('fxBox');
+ if(!c.length){box.innerHTML=S.nasc&&S.ini?'<p style="margin-top:10px">Nenhuma mudança de faixa etária no período.</p>':'';return}
+ box.innerHTML=`<p style="margin-top:12px">Mudou de faixa ${c.length===1?'uma vez':c.length+' vezes'}. Se souber o percentual do contrato, informe (o contrato traz a tabela). Em branco, conta como zero e a diferença aparece maior.</p><div class="fx">`+
+ c.map(x=>`<label>Aos ${x.a} anos (${lab(x.i)})<input inputmode="decimal" autocomplete="off" data-fx="${x.a}" value="${esc(S.fx[x.a])}" placeholder="%"></label>`).join('')+'</div>'}
+
+function renderHx(){const P=plan(S),on=S.hxOn,brlM=S.hxMode==='brl';
+ $('hxT').setAttribute('aria-expanded',on);$('hxT').textContent=on?'Voltar à estimativa':'Informar os reajustes';$('hxBox').hidden=!on;
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.hxMode));
+ $('hxHelp').textContent=brlM?'Valor da mensalidade logo depois de cada reajuste anual (o primeiro boleto de cada período).':'Percentual que a operadora aplicou em cada aniversário do plano (está na carta de reajuste).';
+ $('hxOldL').hidden=brlM||!P||!P.old.length;$('hxOld').checked=S.hxOld;
+ const box=$('hxRows');
+ if(!P){box.innerHTML='<p>Preencha primeiro quando o plano começou (pergunta 2).</p>';return}
+ if(!P.an.length){box.innerHTML='<p>O plano ainda não fez aniversário: não há reajuste anual para informar.</p>';return}
+ let rows=[];
+ if(brlM){
+  if(P.c0)rows.push(`<div class="hxr"><div><b>${per(P.ini)}</b><small>primeira mensalidade (pergunta 3)</small></div><div class="fixed">${num(S.v0)>0?brl(num(S.v0)):'—'}</div></div>`);
+  rows=rows.concat(P.req.map(s=>`<div class="hxr"><div><b>${per(s)}</b><small>${ansTxt(s)}</small></div><div class="money"><span>R$</span><input inputmode="decimal" autocomplete="off" data-hv="${s}" value="${esc(S.hv[s])}" placeholder="0,00" aria-label="Mensalidade ${per(s)}"></div></div>`));
+ }else{
+  const list=S.hxOld?P.old.concat(P.req):P.req;
+  rows=list.map(b=>`<div class="hxr"><div><b>Aniversário ${lab(b)}</b><small>${ansTxt(b)}${b<=P.lim?' · opcional':''}</small></div><input inputmode="decimal" autocomplete="off" data-hp="${b}" value="${esc(S.hp[b])}" placeholder="%" aria-label="Reajuste aplicado em ${lab(b)}"></div>`);
+ }
+ box.innerHTML=rows.join('')}
+
+function hxStatus(){const e=$('hxSt');e.classList.remove('ok');e.textContent='';
+ const P=plan(S);if(!S.hxOn||!P||!P.an.length)return;
+ if(!R){e.textContent='Preencha também as perguntas 3 e 4 para calcular.';return}
+ const X=R.X;if(!X)return;
+ if(X.ready){e.classList.add('ok');e.textContent='Cálculo exato ativo: a devolução ao lado usa os reajustes informados.'}
+ else e.textContent=`Falta${X.miss>1?'m':''} ${X.miss} de ${X.total} ${S.hxMode==='brl'?'valores':'reajustes'} para o cálculo exato. Enquanto isso, o resultado continua estimado.`}
+
+function fill(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tipo));
+ $('ini').value=S.ini;$('v0').value=S.v0;$('v1').value=S.v1;$('nasc').value=S.nasc;$('presc').checked=S.presc;$('dobro').checked=S.dobro;
+ renderFx();renderHx();renderRnIn()}
+
+let R=null;
+function render(){const set=(id,t)=>$(id).textContent=t;
+ R=compute(S);const demo=!R,r=R||compute({...DEMO,presc:S.presc,dobro:S.dobro});
+ $('res').classList.toggle('is-demo',demo);$('demo').hidden=!demo;$('cta').hidden=!demo;$('bCopy').hidden=demo;$('bSave').hidden=demo;$('bZero').hidden=demo&&!filled();
+ if(demo)showSave(false);
+ if(demo)set('demoTxt',`Plano individual que começou em ${lab(r.ini)} custando ${brl(r.v0)} e hoje custa ${brl(r.v1)}.`);
+ hxStatus();
+ const big=$('rBig');big.classList.remove('ok');
+ set('rHoje',brl(r.v1));set('rDev',brl(r.dev));set('rAc1',pc(r.ac1*100));set('rAc2',pc(r.ac2*100));
+ set('rRestL',r.ex?'Devolução calculada':'Devolução estimada');
+ if(r.dif>0.5){set('rLab','A mais por mês');set('rBig',brl(r.dif));set('rSub',`A mensalidade está ${pc((r.v1/r.dev-1)*100)} acima do que os índices da ANS permitiriam.`);set('rRest',brl(r.rest));set('rCausa',brl(r.causa))}
+ else if(r.rest>0.5){big.classList.add('ok');set('rLab','Hoje');set('rBig','Dentro do limite');set('rSub','A mensalidade atual respeita os índices da ANS, mas houve cobrança a maior no período: veja a devolução.');set('rRest',brl(r.rest));set('rCausa',brl(r.causa))}
+ else{big.classList.add('ok');set('rLab','Resultado');set('rBig','Dentro do limite');set('rSub','Pelos índices da ANS, não há cobrança a maior.');set('rRest',brl(0));set('rCausa','—')}
+ if(r.rest>0.5&&r.yr.length){const t={C:0,D:0,r:0};
+  const tr=r.yr.map(y=>{t.C+=y.C;t.D+=y.D;t.r+=y.r;return`<tr><td>${lab(y.a)} a ${lab(y.b)}</td><td>${brl(y.C)}</td><td>${brl(y.D)}</td><td>${brl(y.r)}</td></tr>`}).join('');
+  $('yt').innerHTML=`<thead><tr><th scope="col">Período</th><th scope="col">Cobrado</th><th scope="col">Devido</th><th scope="col">A restituir</th></tr></thead><tbody>${tr}</tbody><tfoot><tr><td>Total</td><td>${brl(t.C)}</td><td>${brl(t.D)}</td><td>${brl(t.r)}</td></tr></tfoot>`;
+  set('ytCap',(r.ex?'Soma de cada período, com os reajustes informados.':'Estimativa: o excesso foi distribuído igualmente entre os anos. Para o valor exato, informe os reajustes da carta ou dos boletos.')+(S.dobro?' "A restituir" já está em dobro a partir de 04/2021.':''));
+  $('ytBox').hidden=false}
+ else $('ytBox').hidden=true;
+ $('rWarn').innerHTML=demo?'':r.w.map(t=>`<div class="warn">${t}</div>`).join('');
+ renderRn()}
+
+function resumo(){if(!R)return'';const t=S.tipo==='col'?'coletivo':'individual/familiar';
+ let s=`Plano ${t} iniciado em ${lab(R.ini)}, com mensalidade inicial de ${brl(R.v0)}. `;
+ s+=R.ex?`Limitados os reajustes anuais aos índices autorizados pela ANS${R.fx?' e mantidos os reajustes por faixa etária previstos no contrato':''}`:`Aplicados os índices anuais autorizados pela ANS${R.fx?' e os reajustes por faixa etária previstos no contrato':''}`;
+ s+=`, a mensalidade atual seria de ${brl(R.dev)} (aumento acumulado de ${pc(R.ac2*100)}). A operadora cobra ${brl(R.v1)} (aumento acumulado de ${pc(R.ac1*100)})`;
+ const dv=(R.ex?`Devolução calculada mês a mês com os reajustes efetivamente aplicados pela operadora${S.presc?', referente aos últimos 3 anos':''}`:`Devolução estimada${S.presc?' dos últimos 3 anos':''}`)+`${S.dobro?', em dobro após 30/03/2021':''}: ${brl(R.rest)}. Valor da causa sugerido: ${brl(R.causa)}.`;
+ if(R.dif>0.5)s+=`, ou seja, ${brl(R.dif)} a mais por mês. ${dv}`;
+ else if(R.rest>0.5)s+=`, valor que hoje respeita os índices da ANS, mas houve cobrança a maior no período. ${dv}`;
+ else s+=', dentro do limite dos índices da ANS.';
+ const q=rn63(S);
+ if(S.rnOn&&!q.miss&&R.ini>=2004*12){
+  const v=!q.t1&&!q.t2?'foram violadas as duas travas do art. 3º da RN 63/2003 (incisos I e II)':!q.t1?'foi violada a trava do art. 3º, I, da RN 63/2003':!q.t2?'foi violada a trava do art. 3º, II, da RN 63/2003':'as duas travas do art. 3º da RN 63/2003 foram respeitadas';
+  s+=` Pela tabela de faixas etárias do contrato, a 10ª faixa custa ${x2(q.r10)} vezes a 1ª (limite de 6 vezes) e a variação acumulada da 7ª à 10ª faixa é de ${pc2(q.v710*100)}, contra ${pc2(q.v17*100)} da 1ª à 7ª: ${v}.`;
+  if(q.jump)s+=` O aumento aos 59 anos é de ${pc2(q.p59)} e responde sozinho por ${pc(q.share*100)} de todo o aumento por idade.`}
+ return s}
+
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tipo=b.dataset.t;fill();render()});
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.hxMode=b.dataset.m;renderHx();render()});
+$('hxT').onclick=()=>{S.hxOn=!S.hxOn;renderHx();render();if(S.hxOn){const f=$('hxRows').querySelector('input');if(f)f.focus()}};
+$('hxOld').addEventListener('change',e=>{S.hxOld=e.target.checked;renderHx();render()});
+$('hxRows').addEventListener('input',e=>{const t=e.target;if(t.dataset.hp)S.hp[t.dataset.hp]=t.value;else if(t.dataset.hv)S.hv[t.dataset.hv]=t.value;else return;render()});
+for(const id of['ini','v0','v1','nasc'])$(id).addEventListener('input',e=>{S[id]=e.target.value;if(id==='ini'||id==='nasc')renderFx();if(id==='ini'||id==='v0')renderHx();render()});
+for(const id of['presc','dobro'])$(id).addEventListener('change',e=>{S[id]=e.target.checked;if(id==='presc')renderHx();render()});
+$('fxBox').addEventListener('input',e=>{const a=e.target.dataset.fx;if(a){S.fx[a]=e.target.value;renderRnIn();render()}});
+$('rnT').onclick=()=>{S.rnOn=!S.rnOn;renderRn();if(S.rnOn){const f=$('rnIn').querySelector('input');if(f)f.focus()}};
+$('rnIn').addEventListener('input',e=>{const a=e.target.dataset.rn;if(!a)return;S.fx[a]=e.target.value;renderFx();render()});
+$('bZero').onclick=()=>{S=blank();$('sNome').value='';fill();render();showSave(false);$('ini').focus()};
+// Salvar na planilha (servidor: salvarCalculo em Code.gs). O código só fica neste campo enquanto a página está aberta.
+function showSave(on){$('saveBox').hidden=!on;$('bSave').setAttribute('aria-expanded',on);if(on){const st=$('sSt');st.textContent='';st.className='st'}}
+const travas=()=>{const q=rn63(S);if(!R||!S.rnOn||q.miss)return['',''];if(R.ini<2004*12)return['não se aplica','não se aplica'];return[q.t1?'respeitada':'violada',q.t2?'respeitada':'violada']};
+$('bSave').onclick=()=>{const on=$('saveBox').hidden;showSave(on);if(on)$('sNome').focus()};
+$('sNo').onclick=()=>showSave(false);
+$('sGo').onclick=()=>{const st=$('sSt'),go=$('sGo'),say=(t,c)=>{st.textContent=t;st.className='st'+(c?' '+c:'')};
+ if(!R)return say('Preencha o cálculo primeiro.','bad');
+ const nome=$('sNome').value.trim(),cod=$('sCod').value.trim();
+ if(!nome){$('sNome').focus();return say('Informe o nome do cliente.','bad')}
+ if(!cod){$('sCod').focus();return say('Informe o código de acesso do escritório.','bad')}
+ const[t1,t2]=travas();
+ const d={codigo:cod,cliente:nome,tipo:S.tipo==='col'?'Coletivo ou empresarial':'Individual ou familiar',inicio:lab(R.ini),v0:R.v0,v1:R.v1,dev:R.dev,dif:Math.max(R.dif,0),rest:R.rest,restTipo:R.ex?'calculada':'estimada',causa:R.causa,trava1:t1,trava2:t2,resumo:resumo()};
+ const done=r=>{go.disabled=false;const ok=!!(r&&r.ok);say(r&&r.msg||'Resposta inesperada do servidor.',ok?'ok':'bad');if(ok){toast('Cálculo salvo');$('sNome').value=''}};
+ const fail=()=>{go.disabled=false;say('Não foi possível salvar agora. Tente de novo em instantes; se continuar, o salvamento ainda não foi ativado no Apps Script.','bad')};
+ go.disabled=true;say('Salvando…');
+ const run=window.google&&google.script&&google.script.run;
+ // Dentro do Apps Script usa google.script.run; fora dele (GitHub Pages) envia ao doPost do web app, sem cookies.
+ if(run)return run.withSuccessHandler(done).withFailureHandler(fail).salvarCalculo(d);
+ fetch(API_URL,{method:'POST',body:JSON.stringify(d),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow'})
+  .then(x=>x.text()).then(t=>{const r=JSON.parse(t);if(!r||typeof r.ok!=='boolean')throw new Error('resposta inesperada');return r})
+  .then(done).catch(fail)};
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}
+ const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok};
+$('bCopy').onclick=async()=>{const t=resumo();if(!t){toast('Preencha os dados primeiro');return}toast(await copyText(t)?'Resumo copiado':'Não foi possível copiar')};
+fill();render();
+}
+</script>
+</body>
+</html>
